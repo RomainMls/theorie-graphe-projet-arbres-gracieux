@@ -61,8 +61,8 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
    if m == 0:
       return True, f, k
    
-   #if k > n * 1000:
-   #   return False,  [], k
+   if k > n * 1000:
+      return False,  [], k
    
    # pour chaque sommet permute vp
    for vp in range(n):
@@ -117,6 +117,6 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                      return return_recursif
             
             except StopIteration:
-               break  # Exit the loop when there are no more elements
+               break
          
    return False, [], k

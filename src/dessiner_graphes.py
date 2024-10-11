@@ -4,15 +4,14 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 # G : graphe a dessiner
-# f : liste representant la permutation
-def dessiner_graphes(G, f):
+def dessiner_graphe(G):
     # dessiner le graphe
-   nx.draw(G)
+   nx.draw(G, with_labels=True)
    plt.show()
 
 # G : graphe a dessiner
 # f : liste representant la permutation 
-def dessiner_graphes_permutation(G, f):
+def dessiner_graphe_permutation(G, f):
    
    # attribuer pour chaque sommet sa permutation
    for sommet in G.nodes():

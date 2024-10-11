@@ -4,17 +4,21 @@ import matplotlib.pyplot as plt
 import dessiner_graphes as dg
 import algorithmes as algo
 
-graphes = nx.read_graph6("data/trees05.g6")
+graphes = nx.read_graph6("data/trees20.g6")
 G = graphes[len(graphes)//2]
 longueur = nx.number_of_nodes(G)
 
-#f = [None] * longueur
-#for i in range(longueur):
-#   f[i] = longueur -1 - i
+print(nx.center(G))
 
-f = [2, 4, 3, 1, 0]
+retourAlgo = algo.algorithme_backtrack(G)
 
-print(algo.verifier_permutation(G, f))
+print("Booleen retourne", retourAlgo[0]) 
 
-dg.dessiner_graphes_permutation(G, f)
+if retourAlgo[0] == True:
+   f = retourAlgo[1]
+   print(f)
+   algo.verifier_permutation(G, f)
+   dg.dessiner_graphe_permutation(G, f)
 
+else:
+   dg.dessiner_graphe(G)

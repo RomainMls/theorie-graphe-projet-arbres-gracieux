@@ -61,7 +61,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
    if m == 0:
       return True, f, k
    
-   if k > n * 1000:
+   if k > max(n * 1000//19, (n - 18) * 1000):
       return False,  [], k
    
    # pour chaque sommet permute vp

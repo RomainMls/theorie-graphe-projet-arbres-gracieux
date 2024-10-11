@@ -2,7 +2,6 @@
 # contient les 3 algorithmes pour trouver une solution
 
 import networkx as nx
-import matplotlib.pyplot as plt
 
 # G graphe et permutation f
 def verifier_permutation(G, f):

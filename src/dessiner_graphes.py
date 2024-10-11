@@ -1,7 +1,7 @@
 # dessiner_graphes.py
 
 import networkx as nx
-import matplotlib.pyplot as plt
+from matplotlib import pyplot as plt
 
 # G : graphe a dessiner
 def dessiner_graphe(G):

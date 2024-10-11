@@ -10,7 +10,6 @@ def verifier_permutation(G, f):
    # verifier que f est une proposition valide
    n = len(f)
    if n != nx.number_of_nodes(G):
-      print("Erreur dans verifier_permutation() : la longeur de la permutation est differente du nombre de sommet de G")
       return False
 
    # pour chaque element de f
@@ -18,13 +17,11 @@ def verifier_permutation(G, f):
 
       # verifier que f[i] est dans les bornes
       if f[i] > n or f[i] < 0:
-         print("Erreur dans verifier_permutation() : un element de f n'est pas dans les bornes")
          return False
       
       # verifier que f[i] est unique
       for j in range(n):
          if f[i] == f[j] and i != j:
-            print("Erreur dans verifier_permutation() : tous les elements de f ne sont pas uniques")
             return False
 
    # verifier que pour toute arrete delta est unique
@@ -40,8 +37,6 @@ def verifier_permutation(G, f):
       # verifier que delta est unique
       for j in range(k):
          if liste[i] == liste[j] and i != j:
-            print("Erreur dans verifier_permutation() : un delta n'est pas unique")
-            print(delta)
             return False
          
       i+=1
@@ -63,8 +58,6 @@ def algorithme_backtrack(G):
 # k : nombre d'appels recursifs
 def algorithme_backtrack_recursif(G, f, n, m ,k):
 
-   print("debut fonction pour m == {m}".format(m=m))
-   print(f)
    if m == 0:
       return True, f
    
@@ -75,14 +68,11 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
    for vp in range(n):
       if f[vp] != None:
          
-         print("essai pour m == {m} et vp == {vp}".format(m=m, vp=vp))
-
          iterateur = G.neighbors(vp)
          # iterer pour chaque voisins de np non permute
          while True:
             try:
                v = next(iterateur)
-               print("essai pour m == {m} et vp == {vp}, et v == {v}".format(m=m, vp=vp, v=v))
                if f[v] != None: # sommet deja permute 
                   continue
 
@@ -127,5 +117,4 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
             except StopIteration:
                break  # Exit the loop when there are no more elements
          
-   print("Non conclusif")
    return False, []

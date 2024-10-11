@@ -1,5 +1,5 @@
 import networkx as nx
-import matplotlib.pyplot as plt
+from matplotlib import pyplot as plt
 
 import dessiner_graphes as dg
 import algorithmes as algo

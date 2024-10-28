@@ -2,6 +2,8 @@
 # contient les 3 algorithmes pour trouver une solution
 
 import networkx as nx
+import random
+from collections import deque
 
 # G graphe et permutation f
 def verifier_permutation(G, f):
@@ -60,7 +62,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
    if m == 0:
       return True, f, k
    
-   if k > max(n * 1000//19, (n - 18) * 1000):
+   if k > n * 1000:
       return False,  [], k
    
    # pour chaque sommet permute vp
@@ -90,7 +92,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                   f[v] = f[vp] + m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
-                  if return_recursif[0] == False:
+                  if not return_recursif[0]:
                      f[v] = None
                      continue
                   else:
@@ -103,13 +105,13 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
 
                for i in range(n):
                   if f[i] == f[vp] - m and i != vp:
-                     check = False 
+                     check = False
 
                if check:
                   f[v] = f[vp] - m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
-                  if return_recursif[0] == False:
+                  if not return_recursif[0]:
                      f[v] = None
                      continue
                   else:
@@ -119,3 +121,73 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                break
          
    return False, [], k
+
+def eval(G, f):
+   n = nx.number_of_nodes(G)
+   if n != len(f):
+      return False
+    
+   somme = 0
+   for j in range(n): # j + 1 dans {1, .. , n-1}
+      i = j + 1 # i dans {1, .. , n-1}
+      for arrete in G.edges():
+         present = False # booleen indiquant si i est dans Im(g)
+         delta = abs(f[arrete[0]] - f[arrete[1]]) 
+         if i == delta: 
+            present = True 
+         
+      if not present: # i appartient a {1, .. , n-1} \ Im(g)
+         somme += i
+   
+   return somme
+
+def algorithme_probabilise(G):
+   a = 0.99
+   t = 100.0
+   n = nx.number_of_nodes(G)
+   f = [] * n
+   for i in range(n):
+      f[n] = n
+
+
+   v = eval(G, f)
+   while v != 0:
+      
+      memoireSwaps = deque(maxlen=n//3)
+      fp1 = [] * n
+      fp2 = [] * n
+
+      fp1 = [] = f
+      x1 = random.choice(f)
+      y1 = random.choice(f)
+      fp1[x1] = f[y1]
+      fp1[y1] = f[x1]
+      eval1 = eval(G, fp1)
+
+      for i in range(2 * n):
+         fp2 = [] = f
+         x2 = random.choice(f)
+         y2 = random.choice(f)
+         fp2[x2] = f[y2]
+         fp2[y2] = f[x2]
+         eval2 = eval(G, fp1)
+         if eval2 < eval1:
+            fp1 = fp2
+            x1 = x2
+            y1 = y2
+   
+      # fp1, x1, y1 and eval1 are the minimum 
+      if (x1, y1) in memoireSwaps and (y1, x1) in memoireSwaps:
+         if eval1 == 0:
+            f = fp1
+            v = eval1
+         else:
+            if v > eval1:
+               v = eval1
+               f = fp1
+            else:
+               if random.random() < t/200.0:
+                  v = eval1
+                  f = fp1
+      t *= a
+   return f

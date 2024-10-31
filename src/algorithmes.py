@@ -17,7 +17,7 @@ def verifier_permutation(G, f):
    for i in range(n):
 
       # verifier que f[i] est dans les bornes
-      if f[i] > n or f[i] < 0:
+      if f[i] >= n or f[i] < 0:
          return False
       
       # verifier que f[i] est unique
@@ -25,14 +25,14 @@ def verifier_permutation(G, f):
          if f[i] == f[j] and i != j:
             return False
 
-   # verifier que pour toute arrete delta est unique
+   # verifier que pour toute arete delta est unique
    k = nx.number_of_edges(G)
    liste = [None] * k
    i = 0
 
-   for arrete in G.edges():
+   for arete in G.edges():
 
-      delta = abs(f[arrete[0]] - f[arrete[1]])
+      delta = abs(f[arete[0]] - f[arete[1]])
       liste[i] = delta 
 
       # verifier que delta est unique
@@ -57,19 +57,20 @@ def algorithme_backtrack(G):
 # n : nombre de sommets et longeur de la permutation
 # m : permutation a attribuer a un sommet 
 # k : nombre d'appels recursifs
-def algorithme_backtrack_recursif(G, f, n, m ,k):
-
+def algorithme_backtrack_recursif(G, f, n, m , k):
+   print(f)
    if m == 0:
       return True, f, k
    
-   if k > n * 1000:
-      return False,  [], k
+   seuil = max(0, (n-19)*11000 - 1000)
+   if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
+      return False, [], k
    
    # pour chaque sommet permute vp
    for vp in range(n):
       if f[vp] != None:
          
-         iterateur = G.neighbors(vp)
+         iterateur = nx.neighbors(G, vp)
          # iterer pour chaque voisins de np non permute
          while True:
             try:
@@ -77,7 +78,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                if f[v] != None: # sommet deja permute 
                   continue
 
-               # vp et v voisins avec vp attribuer mais pas v
+               # vp et v voisins avec vp attribue mais pas v
 
                check = True
 
@@ -88,7 +89,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                   if f[i] == f[vp] + m and i != vp:
                      check = False 
 
-               if check:
+               if check: #Cas ou le label f(vp) + m est valide et pas encore utilise
                   f[v] = f[vp] + m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
@@ -107,7 +108,7 @@ def algorithme_backtrack_recursif(G, f, n, m ,k):
                   if f[i] == f[vp] - m and i != vp:
                      check = False
 
-               if check:
+               if check: #Cas ou le label f(vp) - m est valide et pas encore utilise
                   f[v] = f[vp] - m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
@@ -126,13 +127,12 @@ def eval(G, f):
    n = nx.number_of_nodes(G)
    if n != len(f):
       return False
-    
+
    somme = 0
-   for j in range(n): # j + 1 dans {1, .. , n-1}
-      i = j + 1 # i dans {1, .. , n-1}
-      for arrete in G.edges():
+   for i in range(1, n):
+      for arete in G.edges():
          present = False # booleen indiquant si i est dans Im(g)
-         delta = abs(f[arrete[0]] - f[arrete[1]]) 
+         delta = abs(f[arete[0]] - f[arete[1]]) 
          if i == delta: 
             present = True 
          

@@ -17,10 +17,10 @@ def dessiner_graphe_permutation(G, f):
    for sommet in G.nodes():
       nx.set_node_attributes(G, {sommet: {'f': f[sommet]}})
 
-   # calculer delta pour chaque arrete et l'attribuer
-   for arrete in G.edges:
-      delta = abs(f[arrete[0]] - f[arrete[1]])
-      nx.set_edge_attributes(G, {arrete: {'g': delta}})
+   # calculer delta pour chaque arete et l'attribuer
+   for arete in G.edges:
+      delta = abs(f[arete[0]] - f[arete[1]])
+      nx.set_edge_attributes(G, {arete: {'g': delta}})
 
    pos = nx.spring_layout(G, seed=0)
 

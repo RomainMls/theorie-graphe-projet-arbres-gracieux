@@ -7,11 +7,9 @@ graphes = nx.read_graph6("data/trees15.g6")
 G = graphes[5 * len(graphes)//6]
 longueur = nx.number_of_nodes(G)
 
-print(nx.center(G))
-
 retourAlgo = algo.algorithme_backtrack(G)
 
-print("Booleen retourne", retourAlgo[0]) 
+# print("Booleen retourne", retourAlgo[0]) 
 
 if retourAlgo[0] == True:
    f = retourAlgo[1]

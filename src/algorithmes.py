@@ -145,19 +145,18 @@ def algorithme_probabilise(G):
    a = 0.99
    t = 100.0
    n = nx.number_of_nodes(G)
-   f = [] * n
+   f = [None] * n
    for i in range(n):
-      f[n] = n
+      f[i] = i
 
 
    v = eval(G, f)
    while v != 0:
       
       memoireSwaps = deque(maxlen=n//3)
-      fp1 = [] * n
-      fp2 = [] * n
+      fp1 = f
+      fp2 = f
 
-      fp1 = [] = f
       x1 = random.choice(f)
       y1 = random.choice(f)
       fp1[x1] = f[y1]
@@ -165,7 +164,7 @@ def algorithme_probabilise(G):
       eval1 = eval(G, fp1)
 
       for i in range(2 * n):
-         fp2 = [] = f
+         fp2 = f
          x2 = random.choice(f)
          y2 = random.choice(f)
          fp2[x2] = f[y2]
@@ -177,7 +176,7 @@ def algorithme_probabilise(G):
             y1 = y2
    
       # fp1, x1, y1 and eval1 are the minimum 
-      if (x1, y1) in memoireSwaps and (y1, x1) in memoireSwaps:
+      if (x1, y1) in memoireSwaps or (y1, x1) in memoireSwaps:
          if eval1 == 0:
             f = fp1
             v = eval1

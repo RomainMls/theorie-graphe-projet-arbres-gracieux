@@ -7,7 +7,6 @@ from collections import deque
 
 # G graphe et permutation f
 def verifier_permutation(G, f):
-
    # verifier que f est une proposition valide
    n = len(f)
    if n != nx.number_of_nodes(G):
@@ -58,7 +57,6 @@ def algorithme_backtrack(G):
 # m : permutation a attribuer a un sommet 
 # k : nombre d'appels recursifs
 def algorithme_backtrack_recursif(G, f, n, m , k):
-   print(f)
    if m == 0:
       return True, f, k
    
@@ -128,65 +126,91 @@ def eval(G, f):
    if n != len(f):
       return False
 
+   # Faire le set Im(g), qui comporte toutes les différences entre les sommets voisins
+   Im_g = set()
+   for arete in nx.edges(G):
+      delta = abs(f[arete[0]] - f[arete[1]])
+      Im_g.add(delta)
+   
    somme = 0
    for i in range(1, n):
-      for arete in G.edges():
-         present = False # booleen indiquant si i est dans Im(g)
-         delta = abs(f[arete[0]] - f[arete[1]]) 
-         if i == delta: 
-            present = True 
-         
-      if not present: # i appartient a {1, .. , n-1} \ Im(g)
+      if i not in Im_g:
          somme += i
-   
    return somme
 
 def algorithme_probabilise(G):
-   a = 0.99
-   t = 100.0
+   t = 100.0 # Temperature
+   a = 0.99 # Facteur de refroidissement pour la temperature
    n = nx.number_of_nodes(G)
    f = [None] * n
-   for i in range(n):
+   for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
       f[i] = i
 
+   f_copie = f.copy()
 
    v = eval(G, f)
    while v != 0:
       
-      memoireSwaps = deque(maxlen=n//3)
-      fp1 = f
-      fp2 = f
+      memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
 
-      x1 = random.choice(f)
-      y1 = random.choice(f)
-      fp1[x1] = f[y1]
-      fp1[y1] = f[x1]
-      eval1 = eval(G, fp1)
+      # x,y sont des sommets
+      # dans f se trouvent leur label
+      liste_paires_sommets = []
+      for i in range(0, 2 * n): #Choisir aleatoirement 2n paires de sommets
+         x = random.randint(0, n - 1)
+         y = random.randint(0, n - 1)
+         liste_paires_sommets.append((x,y))
 
-      for i in range(2 * n):
-         fp2 = f
-         x2 = random.choice(f)
-         y2 = random.choice(f)
-         fp2[x2] = f[y2]
-         fp2[y2] = f[x2]
-         eval2 = eval(G, fp1)
-         if eval2 < eval1:
-            fp1 = fp2
-            x1 = x2
-            y1 = y2
-   
-      # fp1, x1, y1 and eval1 are the minimum 
-      if (x1, y1) in memoireSwaps or (y1, x1) in memoireSwaps:
-         if eval1 == 0:
-            f = fp1
-            v = eval1
+      #Retenir les f(x) et f(y) swap dans les n/3 itérations d avant
+      val_swap = []
+      for paires in liste_paires_sommets:
+         val_swap.append((f[paires[0]], f[paires[1]]))
+      memoireSwaps.append(val_swap)
+
+      #Pour toutes les paires de sommets x,y
+      vp_liste = []
+      for paires in liste_paires_sommets:
+         #Swap f(x) et f(y)
+         f_copie[paires[0]] = f[paires[1]]
+         f_copie[paires[1]] = f[paires[0]]
+
+         #Calculate Eval for the modified labeling
+         vp = eval(G, f_copie)
+         vp_liste.append([vp, paires])
+
+         #Restore status
+         f_copie[paires[0]] = f[paires[0]]
+         f_copie[paires[1]] = f[paires[1]]
+
+      #Prendre la paire qui minimise Eval
+      pire_somme = 0
+      for i in range(n):
+         pire_somme += i
+
+      vpMin = [pire_somme, (0, 0)]
+      for element in vp_liste:
+         if element[0] <= vpMin[0]:
+            vpMin = [element[0], element[1]]
+      
+      swapAvant = False
+      for iterations in list(memoireSwaps)[:-1]: #On enlève les éléments de l'itérations en cours
+         if (f[vpMin[1][0]], f[vpMin[1][1]]) or (f[vpMin[1][1]], f[vpMin[1][0]]) in iterations:
+            swapAvant = True
+
+      if not swapAvant:
+         if v > vpMin[0]:
+            f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
+            f[vpMin[1][1]] = f_copie[vpMin[1][0]]
+            v = vpMin[0] #Update v par le minimum
          else:
-            if v > eval1:
-               v = eval1
-               f = fp1
-            else:
-               if random.random() < t/200.0:
-                  v = eval1
-                  f = fp1
+            if random.random() < t/200.0:
+               f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
+               f[vpMin[1][1]] = f_copie[vpMin[1][0]]
+               v = vpMin[0]
+      else:
+         if vpMin[0] == 0:
+            f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
+            f[vpMin[1][1]] = f_copie[vpMin[1][0]]
+            v = vpMin[0]
       t *= a
    return f

@@ -16,7 +16,7 @@ def verifier_permutation(G, f):
    for i in range(n):
 
       # verifier que f[i] est dans les bornes
-      if f[i] >= n or f[i] < 0:
+      if f[i] > n or f[i] < 0:
          return False
       
       # verifier que f[i] est unique
@@ -60,7 +60,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = max(0, (n - 19) * 11000 - 1000)
+   seuil = max((n - 10) * 11000 - 1000, (n - 19) * 11000 - 1000)
    if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
       return False, [], k
    
@@ -80,7 +80,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
 
                check = True
 
-               if f[vp] + m >= n:
+               if f[vp] + m > n:
                   check = False
 
                for i in range(n):
@@ -143,23 +143,17 @@ def algorithme_probabilise(G):
    a = 0.99 # Facteur de refroidissement pour la temperature
 
    n = nx.number_of_nodes(G)
-   nb_min_local_stagn = 0 #Ajout d'un compteur de stagnation pour ne pas stagner à un minimuum local
-   NB_MAX_STAGN = n//2
 
    f = [None] * n
    for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
       f[i] = i
-
+   
    f_copie = f.copy()
 
    v = eval(G, f)
-   v_avant = v
 
    while v != 0:
-      
-      if nb_min_local_stagn > NB_MAX_STAGN:
-         return algorithme_probabilise(G)
-         
+
       memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
 
       # x,y sont des sommets
@@ -221,13 +215,6 @@ def algorithme_probabilise(G):
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
             v = vpMin[0]
-
-      if v_avant == v:
-         nb_min_local_stagn += 1
-      else:
-         nb_min_local_stagn = 0
-
-      v_avant = v
       t *= a
 
    return f
@@ -235,6 +222,8 @@ def algorithme_probabilise(G):
 def algorithme_hybride(G):
    retour = algorithme_backtrack(G)
    if retour[0]:
+      print("Algo 1")
       return retour[1]
    else:
+      print("Algo 2")
       return algorithme_probabilise(G)

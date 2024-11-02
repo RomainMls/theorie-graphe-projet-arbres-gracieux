@@ -60,7 +60,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = max((n - 5) * 11000 - 1000, (n - 19) * 11000 - 1000)
+   seuil = max(400 * (n ** 2) + 1000 * n + 5000, (n - 19) * 11000 - 1000)
    if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
       return False, [], k
    
@@ -149,7 +149,7 @@ def algorithme_probabilise(G):
    for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
       f[i] = i
    
-   f_copie = f.copy()
+   f_copie = f.copy() #Copie pour effectuer les permutations temporaires
 
    v = eval(G, f)
 
@@ -164,18 +164,17 @@ def algorithme_probabilise(G):
          x, y = random.randint(0, n - 1),random.randint(0, n - 1)
          liste_paires_sommets.append((x,y))
 
-      #Pour toutes les paires de sommets x,y
+      #Pour toutes les paires de sommets x,y on permute, on évalue, on sauvegarde la permutation et son évaluation
       vp_liste = []
       for (x,y) in liste_paires_sommets:
          #Swap f(x) et f(y)
          f_copie[x] = f[y]
          f_copie[y] = f[x]
 
-         #Calculate Eval for the modified labeling
          vp = eval(G, f_copie)
          vp_liste.append([vp, (x,y)])
 
-         #Restore status
+         #Remettre la copie à son état d'origine
          f_copie[x] = f[x]
          f_copie[y] = f[y]
 
@@ -188,19 +187,20 @@ def algorithme_probabilise(G):
       for element in vp_liste:
          if element[0] <= vpMin[0]:
             vpMin = [element[0], element[1]]
-      
+      #On a la paire de sommets qui minimise eval dans vpMin sous la forme [Eval, (x,y)]
+
       swapAvant = False
       if (f[vpMin[1][0]], f[vpMin[1][1]]) in memoireSwaps or (f[vpMin[1][1]], f[vpMin[1][0]]) in memoireSwaps:
          swapAvant = True
 
       if not swapAvant:
-         if v > vpMin[0] or random.random() < t/200.0:
+         if v > vpMin[0] or random.random() < t/150.0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
             memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
             v = vpMin[0] #Update v par le minimum
-      else:
-         if vpMin[0] == 0:
+            
+      elif vpMin[0] == 0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
             memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))

@@ -60,7 +60,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = max((n - 10) * 11000 - 1000, (n - 19) * 11000 - 1000)
+   seuil = max((n - 5) * 11000 - 1000, (n - 19) * 11000 - 1000)
    if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
       return False, [], k
    
@@ -140,8 +140,9 @@ def eval(G, f):
 
 def algorithme_probabilise(G):
    t = 100.0 # Temperature
-   a = 0.99 # Facteur de refroidissement pour la temperature
-
+   a = 0.999 # Facteur de refroidissement pour la temperature
+   MAX_ITERATIONS = 5000
+   nb_iterations = 0
    n = nx.number_of_nodes(G)
 
    f = [None] * n
@@ -152,38 +153,31 @@ def algorithme_probabilise(G):
 
    v = eval(G, f)
 
-   while v != 0:
+   memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
 
-      memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
+   while v != 0 and nb_iterations < MAX_ITERATIONS:
 
       # x,y sont des sommets
       # dans f se trouvent leur label
       liste_paires_sommets = []
       for i in range(0, 2 * n): #Choisir aleatoirement 2n paires de sommets
-         x = random.randint(0, n - 1)
-         y = random.randint(0, n - 1)
+         x, y = random.randint(0, n - 1),random.randint(0, n - 1)
          liste_paires_sommets.append((x,y))
-
-      #Retenir les f(x) et f(y) swap dans les n/3 itérations d avant
-      val_swap = []
-      for paires in liste_paires_sommets:
-         val_swap.append((f[paires[0]], f[paires[1]]))
-      memoireSwaps.append(val_swap)
 
       #Pour toutes les paires de sommets x,y
       vp_liste = []
-      for paires in liste_paires_sommets:
+      for (x,y) in liste_paires_sommets:
          #Swap f(x) et f(y)
-         f_copie[paires[0]] = f[paires[1]]
-         f_copie[paires[1]] = f[paires[0]]
+         f_copie[x] = f[y]
+         f_copie[y] = f[x]
 
          #Calculate Eval for the modified labeling
          vp = eval(G, f_copie)
-         vp_liste.append([vp, paires])
+         vp_liste.append([vp, (x,y)])
 
          #Restore status
-         f_copie[paires[0]] = f[paires[0]]
-         f_copie[paires[1]] = f[paires[1]]
+         f_copie[x] = f[x]
+         f_copie[y] = f[y]
 
       #Prendre la paire qui minimise Eval
       pire_somme = 0
@@ -196,34 +190,33 @@ def algorithme_probabilise(G):
             vpMin = [element[0], element[1]]
       
       swapAvant = False
-      for iterations in list(memoireSwaps)[:-1]: #On enlève les éléments de l'itérations en cours
-         if (f[vpMin[1][0]], f[vpMin[1][1]]) or (f[vpMin[1][1]], f[vpMin[1][0]]) in iterations:
-            swapAvant = True
+      if (f[vpMin[1][0]], f[vpMin[1][1]]) in memoireSwaps or (f[vpMin[1][1]], f[vpMin[1][0]]) in memoireSwaps:
+         swapAvant = True
 
       if not swapAvant:
-         if v > vpMin[0]:
+         if v > vpMin[0] or random.random() < t/200.0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
+            memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
             v = vpMin[0] #Update v par le minimum
-         else:
-            if random.random() < t/200.0:
-               f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
-               f[vpMin[1][1]] = f_copie[vpMin[1][0]]
-               v = vpMin[0]
       else:
          if vpMin[0] == 0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
+            memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
             v = vpMin[0]
       t *= a
+      f_copie = f.copy()
+      nb_iterations += 1
+
+      if nb_iterations % 250 == 0:
+         t = 100.0
 
    return f
 
 def algorithme_hybride(G):
    retour = algorithme_backtrack(G)
    if retour[0]:
-      print("Algo 1")
       return retour[1]
    else:
-      print("Algo 2")
       return algorithme_probabilise(G)

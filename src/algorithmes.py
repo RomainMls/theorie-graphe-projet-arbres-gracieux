@@ -5,6 +5,11 @@ import networkx as nx
 import random
 from collections import deque
 
+#Max d'itération que l'algo 2 peut faire.
+#5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
+#Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
+MAX_ITERATIONS_PROBA = 5000
+
 # G graphe et permutation f
 def verifier_permutation(G, f):
    # verifier que f est une proposition valide
@@ -138,10 +143,9 @@ def eval(G, f):
          somme += i
    return somme
 
-def algorithme_probabilise(G):
+def algorithme_probabilise(G):   
    t = 100.0 # Temperature
    a = 0.999 # Facteur de refroidissement pour la temperature
-   MAX_ITERATIONS = 5000
    nb_iterations = 0
    n = nx.number_of_nodes(G)
 
@@ -155,7 +159,7 @@ def algorithme_probabilise(G):
 
    memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
 
-   while v != 0 and nb_iterations < MAX_ITERATIONS:
+   while v != 0 and nb_iterations < MAX_ITERATIONS_PROBA:
 
       # x,y sont des sommets
       # dans f se trouvent leur label

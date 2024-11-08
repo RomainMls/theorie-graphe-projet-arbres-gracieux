@@ -6,12 +6,12 @@ from matplotlib import pyplot as plt
 # G : graphe a dessiner
 def dessiner_graphe(G):
     # dessiner le graphe
-   nx.draw(G, with_labels=True)
+   nx.draw(G, with_labels=True, node_color='#add8e6')
    plt.show()
 
 # G : graphe a dessiner
 # f : liste representant la permutation 
-def dessiner_graphe_permutation(G, f):
+def dessiner_graphe_solution(G, f):
    
    # attribuer pour chaque sommet sa permutation
    for sommet in G.nodes():
@@ -29,10 +29,10 @@ def dessiner_graphe_permutation(G, f):
    
 
    # definir la position des indices de chaque sommets
-   pos_indices = {sommet: (x+0.1, y+0.1) for sommet, (x,y) in pos.items()}
+   pos_indices = {sommet: (x, y+0.1) for sommet, (x,y) in pos.items()}
 
    # dessiner le graphe
-   nx.draw_networkx(G, pos, node_size=600)
+   nx.draw_networkx(G, pos, node_size=300, node_color='#add8e6')
    # dessiner les indices de chaque sommet 
    nx.draw_networkx_labels(G, pos_indices, labels=permutation, font_color='red')
    # draw edge attributes

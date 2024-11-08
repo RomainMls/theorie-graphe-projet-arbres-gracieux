@@ -1,19 +1,10 @@
-# algorithmes.py
-# contient les 3 algorithmes pour trouver une solution
-
-import networkx as nx
 import random
 import time
+
 from collections import deque
+import networkx as nx
 
-#Max d'itération que l'algo 2 peut faire.
-#5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
-#Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
-MAX_ITERATIONS_PROBA = 5000
-
-# G graphe et permutation f
 def verifier_permutation(G, f):
-   # verifier que f est une proposition valide
    n = len(f)
    if n != nx.number_of_nodes(G):
       return False
@@ -57,13 +48,19 @@ def algorithme_backtrack(G):
 
    return algorithme_backtrack_recursif(G, f, n, n - 1, 0)
 
-# G : graphe a analyser
-# f : permutation partielle a analyser
-# n : nombre de sommets et longeur de la permutation
-# m : permutation a attribuer a un sommet 
-# k : nombre d'appels recursifs
+'''
+entree :
+G : Graphe a analyser
+f : Permutation partielle a analyser
+n : Nombre de sommets et longeur de la permutation
+m : Permutation a attribuer a un sommet 
+k : Nombre d'appels recursifs
 
-# retour : 0 : bool solution trouvee. 1 : solution trouvee. 2 : bool seuil atteint 
+sortie :
+0 : Booleen, vrai si la fonction trouve une solution
+1 : Une solution gracieuse si la fonction en trouve une
+2 : Booleen, vrai si l'algorithme s'arrete car il depasse le seuil
+'''
 def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, False, k
@@ -146,8 +143,20 @@ def eval(G, f):
          somme += i
    return somme
 
-# retour : 0 : bool permutation trouvee. 1 : permutation trouvee
-def algorithme_probabilise(G):   
+#Max d'itération que l'algo 2 peut faire.
+#5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
+#Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
+MAX_ITERATIONS_PROBA = 5000
+
+'''
+entree : 
+G : Graphe a analyser
+
+sortie :
+0 : Booleen, vrai si l'algorithme trouve une solution
+1 : Solution trouvee par l'algorithme
+'''
+def algorithme_probabilise(G):  
    t = 100.0 # Temperature
    a = 0.999 # Facteur de refroidissement pour la temperature
    nb_iterations = 0
@@ -223,17 +232,28 @@ def algorithme_probabilise(G):
    if nb_iterations > MAX_ITERATIONS_PROBA:
       return False, f
    return True, f
-   
-# retour : 0 : bool permutation trouvee. 1 : permutation trouvee. 2 : bool utilisation algo2. 3 : bool seuil atteint algo1. 4 : temps algo1. 5 : temps algo2. 
+
+'''
+entree : 
+G : Graphe a analyser
+
+sortie : 
+0 : Booleen, vrai ssi l'algorithme trouve une permutation
+1 : Permutation trouvee
+2 : Booleen, vrai ssi l'algorithme 2 est appelee
+3 : Booleen, vrai ssi l'algortihme 1 depasse son seuil
+4 : Temps d'excecution de l'algorithme 1
+5 : Temps d'excecution de l'algorithme 2
+''' 
 def algorithme_hybride(G):
-   debut = time.time()
+   debut1 = time.time()
    retour1 = algorithme_backtrack(G)
-   delta1 = time.time() - debut
+   delta1 = time.time() - debut1
    if retour1[0]:
       return True, retour1[1], False, False, delta1, 0
-   debut = time.time()
+   debut2 = time.time()
    retour2 = algorithme_probabilise(G)
-   delta2 = time.time() - debut
+   delta2 = time.time() - debut2
    if retour2[0]:
       return True, retour2[1], True, retour1[2], delta1, delta2
    return False, [], True, retour1[2], delta1, delta2 

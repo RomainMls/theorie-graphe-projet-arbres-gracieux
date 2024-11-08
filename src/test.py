@@ -7,7 +7,7 @@ import time
 import dessiner_graphes as dg
 import algorithmes as algo
 
-graphes = nx.read_graph6("data/trees13.g6")
+graphes = nx.read_graph6("data/trees14.g6")
 # nombres d'observations 
 n = len(graphes)
 data = []
@@ -32,25 +32,30 @@ delta = time.time() - debut
 # summary du temps pour les 3 algos quand ils reussissent
 
 cond1 = [obs['temps1'] for obs in data if obs['succes'] and not obs['algo2']]
-cond2 = [obs['temps1'] for obs in data if obs['succes'] and obs['algo2'] and not obs['seuil']]
-cond3 = [obs['temps1'] for obs in data if obs['succes'] and obs['algo2'] and obs['seuil']]
+cond2 = [obs['temps1'] for obs in data if obs['algo2'] and not obs['seuil']]
+cond3 = [obs['temps1'] for obs in data if obs['algo2'] and obs['seuil']]
+
+cond4 = [obs['temps2'] for obs in data if obs['algo2'] and obs['succes']]
+cond5 = [obs['temps2'] for obs in data if obs['algo2'] and not obs['succes']]
+
+def print_summary(observation):
+    print("moyenne : ", 1000 * np.mean(observation))
+    print("medianne : ", 1000 * np.median(observation))
+    print("minimum", 1000 * np.min(observation))
+    print("q1 : ", 1000 * np.percentile(observation, 25))
+    print("q3 : ", 1000 * np.percentile(observation, 75))
+    print("max : ", 1000 * np.max(observation))
+
+print("algo2 reussi")
+print_summary(cond4)
+print("algo2 rate")
+print_summary(cond5)
+print(len(cond4)/len(cond4)+len(cond5))
+
 plt.figure(figsize=(10, 6))
-plt.boxplot([cond1, cond2, cond3], labels=['algo1 reussi', 'algo1 rate et non seuil', 'algo1 rate et seuil'])
+plt.boxplot([cond4, cond5], labels=['algo2 reussi', 'algo2 rate'])
 plt.title('Boxplot of num_value for Different Boolean Conditions')
 plt.ylabel('num_value')
 plt.show()
-
-with open('output_data.csv', mode='w', newline='') as file:
-    writer = csv.writer(file)
-    writer.writerow(['succes', 'algo2', 'seuil', 'temps1', 'temps2', 'temps3'])
-    for obs in data:
-        writer.writerow([
-            obs['succes'],
-            obs['algo2'],
-            obs['seuil'],
-            obs['temps1'],
-            obs['temps2'],
-            obs['temps3']
-        ])
 
 

@@ -3,6 +3,7 @@
 
 import networkx as nx
 import random
+import time
 from collections import deque
 
 #Max d'itération que l'algo 2 peut faire.
@@ -61,13 +62,15 @@ def algorithme_backtrack(G):
 # n : nombre de sommets et longeur de la permutation
 # m : permutation a attribuer a un sommet 
 # k : nombre d'appels recursifs
+
+# retour : 0 : bool solution trouvee. 1 : solution trouvee. 2 : bool seuil atteint 
 def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
-      return True, f, k
+      return True, f, False
    
    seuil = max(400 * (n ** 2) + 1000 * n + 5000, (n - 19) * 11000 - 1000)
    if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
-      return False, [], k
+      return False, [], True 
    
    # pour chaque sommet permute vp
    for vp in range(n):
@@ -124,7 +127,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
             except StopIteration:
                break
          
-   return False, [], k
+   return False, [], False
 
 def eval(G, f):
    n = nx.number_of_nodes(G)
@@ -143,6 +146,7 @@ def eval(G, f):
          somme += i
    return somme
 
+# retour : 0 : bool permutation trouvee. 1 : permutation trouvee
 def algorithme_probabilise(G):   
    t = 100.0 # Temperature
    a = 0.999 # Facteur de refroidissement pour la temperature
@@ -159,7 +163,7 @@ def algorithme_probabilise(G):
 
    memoireSwaps = deque(maxlen=(n//3) + 1) # file FIFO de n//3 elements + celui en cours
 
-   while v != 0 and nb_iterations < MAX_ITERATIONS_PROBA:
+   while v != 0 and nb_iterations <= MAX_ITERATIONS_PROBA:
 
       # x,y sont des sommets
       # dans f se trouvent leur label
@@ -216,11 +220,20 @@ def algorithme_probabilise(G):
       if nb_iterations % 250 == 0:
          t = 100.0
 
-   return f
-
+   if nb_iterations > MAX_ITERATIONS_PROBA:
+      return True, f
+   return False, f
+   
+# retour : 0 : bool permutation trouvee. 1 : permutation trouvee. 2 : bool utilisation algo2. 3 : bool seuil atteint algo1. 4 : temps algo1. 5 : temps algo2. 
 def algorithme_hybride(G):
-   retour = algorithme_backtrack(G)
-   if retour[0]:
-      return retour[1]
-   else:
-      return algorithme_probabilise(G)
+   debut = time.time()
+   retour1 = algorithme_backtrack(G)
+   delta1 = time.time() - debut
+   if retour1[0]:
+      return True, retour1[1], False, False, delta1, 0
+   debut = time.time()
+   retour2 = algorithme_probabilise()
+   delta2 = time.time - debut
+   if retour2[0]:
+      return True, retour2[1], True, retour1[2], delta1, delta2
+   return False, [], True, retour1[2], delta1, delta2 

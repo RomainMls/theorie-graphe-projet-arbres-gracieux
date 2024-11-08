@@ -66,11 +66,11 @@ def algorithme_backtrack(G):
 # retour : 0 : bool solution trouvee. 1 : solution trouvee. 2 : bool seuil atteint 
 def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
-      return True, f, False
+      return True, f, False, k
    
    seuil = max(400 * (n ** 2) + 1000 * n + 5000, (n - 19) * 11000 - 1000)
-   if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
-      return False, [], True 
+   if k > seuil and seuil != 0: 
+      return False, [], True, k
    
    # pour chaque sommet permute vp
    for vp in range(n):
@@ -98,7 +98,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
                if check: #Cas ou le label f(vp) + m est valide et pas encore utilise
                   f[v] = f[vp] + m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
-                  k = return_recursif[2]
+                  k = return_recursif[3]
                   if not return_recursif[0]:
                      f[v] = None
                      continue
@@ -117,7 +117,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
                if check: #Cas ou le label f(vp) - m est valide et pas encore utilise
                   f[v] = f[vp] - m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
-                  k = return_recursif[2]
+                  k = return_recursif[3]
                   if not return_recursif[0]:
                      f[v] = None
                      continue
@@ -127,7 +127,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
             except StopIteration:
                break
          
-   return False, [], False
+   return False, [], False, k
 
 def eval(G, f):
    n = nx.number_of_nodes(G)
@@ -155,7 +155,7 @@ def algorithme_probabilise(G):
 
    f = [None] * n
    for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
-      f[i] = i
+      f[i] = n - 1 - i
    
    f_copie = f.copy() #Copie pour effectuer les permutations temporaires
 
@@ -221,8 +221,8 @@ def algorithme_probabilise(G):
          t = 100.0
 
    if nb_iterations > MAX_ITERATIONS_PROBA:
-      return True, f
-   return False, f
+      return False, f
+   return True, f
    
 # retour : 0 : bool permutation trouvee. 1 : permutation trouvee. 2 : bool utilisation algo2. 3 : bool seuil atteint algo1. 4 : temps algo1. 5 : temps algo2. 
 def algorithme_hybride(G):

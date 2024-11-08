@@ -232,8 +232,8 @@ def algorithme_hybride(G):
    if retour1[0]:
       return True, retour1[1], False, False, delta1, 0
    debut = time.time()
-   retour2 = algorithme_probabilise()
-   delta2 = time.time - debut
+   retour2 = algorithme_probabilise(G)
+   delta2 = time.time() - debut
    if retour2[0]:
       return True, retour2[1], True, retour1[2], delta1, delta2
    return False, [], True, retour1[2], delta1, delta2 

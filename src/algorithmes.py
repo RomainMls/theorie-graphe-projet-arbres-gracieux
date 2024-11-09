@@ -84,7 +84,7 @@ def algorithme_backtrack_recursif(G, f, l, n, k ,i):
                continue
 
             check = True # regardons si f[s1] + k est un numero atribuable
-            if f[s1] + k > n: # depasse-t-il les bornes ?
+            if f[s1] + k > n -1 : # depasse-t-il les bornes ?
                check = False
             for j in range(n): # est-il deja atribue 
                if f[j] == f[s1] + k and j != s1:

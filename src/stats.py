@@ -1,3 +1,4 @@
+import csv
 import numpy as np
 from matplotlib import pyplot as plt
 
@@ -97,3 +98,17 @@ def print_statistiques_data(data):
    plt.title("Temps d excecution de l'algorithme 2")
    plt.ylabel('Temps en secondes')    
    plt.show()
+
+def enregistrer_donnees(data):
+   with open('output_data.csv', mode='w', newline='') as file:
+      writer = csv.writer(file)
+      writer.writerow(['Reussi', 'Algorithme 2', 'Seuil', 'Temps1', 'Temps2', 'Temps3'])
+      for obs in data:
+         writer.writerow([
+            obs['Reussi'],
+            obs['Algorithme 2'],
+            obs['Seuil'],
+            obs['Temps1'],
+            obs['Temps2'],
+            obs['Temps3']
+        ])

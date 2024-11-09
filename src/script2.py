@@ -1,6 +1,3 @@
-import csv
-import time
-
 import networkx as nx
 
 import algorithmes as algo
@@ -11,14 +8,8 @@ nombreSommets = 25
 nombreGraphes = 1000
 data = []
 tempsTotal = 0
-grapheAffiche = False
 for i in range(nombreGraphes):
-   graphe = nx.random_tree(nombreSommets)
-   retour = algo.algorithme_hybride(graphe)
-   if retour[0] and not grapheAffiche:
-      dg.dessiner_graphe(graphe)
-      dg.dessiner_graphe_evalution(graphe, retour[1])
-      grapheAffiche = True
+   retour = algo.algorithme_hybride(nx.random_tree(nombreSommets))
    observation = {
       'Reussi': retour[0],
       'Algorithme 2': retour[2],

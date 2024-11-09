@@ -8,7 +8,7 @@ import dessiner_graphes as dg
 import stats
 
 nombreSommets = 10
-nombreGraphes = 100
+nombreGraphes = 10
 data = []
 tempsTotal = 0
 grapheAffiche = False
@@ -16,9 +16,9 @@ for i in range(nombreGraphes):
    graphe = nx.random_tree(nombreSommets)
    retour = algo.algorithme_hybride(graphe)
    if retour[0] and not grapheAffiche:
-      dg.dessiner_graphe(graphe)
+      #dg.dessiner_graphe(graphe)
       dg.dessiner_graphe_solution(graphe, retour[1])
-      grapheAffiche = True
+      #grapheAffiche = True
    observation = {
       'Reussi': retour[0],
       'Algorithme 2': retour[2],

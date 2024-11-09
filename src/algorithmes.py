@@ -4,35 +4,28 @@ import time
 from collections import deque
 import networkx as nx
 
-def verifier_permutation(G, f):
+def verifier_evaluation(G, f):
    n = len(f)
    if n != nx.number_of_nodes(G):
       return False
 
-   # pour chaque element de f
    for i in range(n):
-
-      # verifier que f[i] est dans les bornes
       if f[i] > n or f[i] < 0:
          return False
       
-      # verifier que f[i] est unique
       for j in range(n):
          if f[i] == f[j] and i != j:
             return False
 
-   # verifier que pour toute arete delta est unique
-   k = nx.number_of_edges(G)
-   liste = [None] * k
+   liste = [None] * (n-1)
    i = 0
 
    for arete in G.edges():
-
       delta = abs(f[arete[0]] - f[arete[1]])
       liste[i] = delta 
 
       # verifier que delta est unique
-      for j in range(k):
+      for j in range(n-1):
          if liste[i] == liste[j] and i != j:
             return False
          
@@ -45,86 +38,81 @@ def algorithme_backtrack(G):
    n = nx.number_of_nodes(G)
    f = [None] * n
    f[nx.center(G)[0]] = 0 
-
-   return algorithme_backtrack_recursif(G, f, n, n - 1, 0)
+   l = [nx.center(G)[0]]
+   return algorithme_backtrack_recursif(G, f, l, n, n - 1, 0)
 
 '''
 entree :
 G : Graphe a analyser
-f : Permutation partielle a analyser
-n : Nombre de sommets et longeur de la permutation
-m : Permutation a attribuer a un sommet 
-k : Nombre d'appels recursifs
+f : Evaluation partielle a analyser
+l : liste des sommets numerotes
+n : Nombre de sommets
+k : numero a attribuer a un sommet 
+i : Nombre d'appels recursifs
 
 sortie :
 0 : Booleen, vrai si la fonction trouve une solution
 1 : Une solution gracieuse si la fonction en trouve une
 2 : Booleen, vrai si l'algorithme s'arrete car il depasse le seuil
 '''
-def algorithme_backtrack_recursif(G, f, n, m , k):
-   if m == 0:
-      return True, f, False, k
+def algorithme_backtrack_recursif(G, f, l, n, k ,i):
+   if k == 0:
+      return True, f, False, i
    
    seuil = max(400 * (n ** 2) + 1000 * n + 5000, (n - 19) * 11000 - 1000)
-   if k > seuil and seuil != 0: 
-      return False, [], True, k
+   if i > seuil and seuil != 0: 
+      return False, [], True, i
    
-   # pour chaque sommet permute vp
-   for vp in range(n):
-      if f[vp] != None:
-         
-         iterateur = nx.neighbors(G, vp)
-         # iterer pour chaque voisins de np non permute
-         while True:
-            try:
-               v = next(iterateur)
-               if f[v] != None: # sommet deja permute 
+   for s1 in l: # iteration sur chaque sommet deja numerote
+      iterateur = nx.neighbors(G, s1) # iterateur des voisins de s1
+      while True:
+         try:
+            s = next(iterateur) # s est un sommet voisin de s1
+            if f[s] != None: # s n'est pas deja numerote 
+               continue
+
+            check = True # regardons si f[s1] + k est un numero atribuable
+            if f[s1] + k > n: # depasse-t-il les bornes ?
+               check = False
+            for j in range(n): # est-il deja atribue 
+               if f[j] == f[s1] + k and j != s1:
+                  check = False
+
+            if check: # le numero f[s1] est valide alors on essaye de l'atribuer au sommet s 
+               f[s] = f[s1] + k
+               l.append(s)
+               return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
+               i = return_recursif[3]
+               if return_recursif[0]:
+                  return return_recursif
+               else:
+                  f[s] = None
+                  l.remove(s)
                   continue
 
-               # vp et v voisins avec vp attribue mais pas v
-
-               check = True
-
-               if f[vp] + m > n:
+            check = True # regardons si f[s1] - k est un numero atribuable
+            if f[s1] - k < 0: # est-il positif ?
+               check = False
+            for j in range(n): # est-il deja atribue 
+               if f[j] == f[s1] - k and j != s1:
                   check = False
 
-               for i in range(n):
-                  if f[i] == f[vp] + m and i != vp:
-                     check = False 
-
-               if check: #Cas ou le label f(vp) + m est valide et pas encore utilise
-                  f[v] = f[vp] + m
-                  return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
-                  k = return_recursif[3]
-                  if not return_recursif[0]:
-                     f[v] = None
-                     continue
-                  else:
-                     return return_recursif
-
-               check = True
-
-               if f[vp] - m <= 0:
-                  check = False
-
-               for i in range(n):
-                  if f[i] == f[vp] - m and i != vp:
-                     check = False
-
-               if check: #Cas ou le label f(vp) - m est valide et pas encore utilise
-                  f[v] = f[vp] - m
-                  return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
-                  k = return_recursif[3]
-                  if not return_recursif[0]:
-                     f[v] = None
-                     continue
-                  else:
-                     return return_recursif
+            if check: # le numero f[s1] est valide alors on essaye de l'atribuer au sommet s 
+               f[s] = f[s1] - k
+               l.append(s)
+               return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
+               i = return_recursif[3]
+               if return_recursif[0]:
+                  return return_recursif
+               else:
+                  f[s] = None
+                  l.remove(s)
+                  continue
             
-            except StopIteration:
-               break
-         
-   return False, [], False, k
+         except StopIteration:
+            break
+        
+   return False, [], False, i
 
 def eval(G, f):
    n = nx.number_of_nodes(G)

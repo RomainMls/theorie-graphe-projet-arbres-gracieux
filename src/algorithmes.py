@@ -4,6 +4,18 @@ import time
 from collections import deque
 import networkx as nx
 
+# Parametres
+
+# Coefficient du seuil est un multiplicateur direct du seuil de l'algorithme 1
+COEF_SEUIL = 1
+
+'''
+Max d'itération que l'algo 2 peut faire.
+5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
+Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
+'''
+MAX_ITERATIONS_PROBA = 5000
+
 def verifier_evaluation(G, f):
    n = len(f)
    if n != nx.number_of_nodes(G):
@@ -35,10 +47,10 @@ def verifier_evaluation(G, f):
 
 # G : graphe a analyser
 def algorithme_backtrack(G):
-   n = nx.number_of_nodes(G)
-   f = [None] * n
-   f[nx.center(G)[0]] = 0 
-   l = [nx.center(G)[0]]
+   n = nx.number_of_nodes(G) # nombre de sommets
+   f = [None] * n # evalution vue comme permutation des sommets
+   f[nx.center(G)[0]] = 0 # numeroter le centre 0
+   l = [nx.center(G)[0]] # liste des sommets deja numerote
    return algorithme_backtrack_recursif(G, f, l, n, n - 1, 0)
 
 '''
@@ -59,7 +71,7 @@ def algorithme_backtrack_recursif(G, f, l, n, k ,i):
    if k == 0:
       return True, f, False, i
    
-   seuil = max(400 * (n ** 2) + 1000 * n + 5000, (n - 19) * 11000 - 1000)
+   seuil = COEF_SEUIL * max(100, (n-18) * 1000)
    if i > seuil and seuil != 0: 
       return False, [], True, i
    
@@ -67,8 +79,8 @@ def algorithme_backtrack_recursif(G, f, l, n, k ,i):
       iterateur = nx.neighbors(G, s1) # iterateur des voisins de s1
       while True:
          try:
-            s = next(iterateur) # s est un sommet voisin de s1
-            if f[s] != None: # s n'est pas deja numerote 
+            s2 = next(iterateur) # s2 est un sommet voisin de s1
+            if f[s2] != None: # s2 n'est pas deja numerote 
                continue
 
             check = True # regardons si f[s1] + k est un numero atribuable
@@ -78,16 +90,16 @@ def algorithme_backtrack_recursif(G, f, l, n, k ,i):
                if f[j] == f[s1] + k and j != s1:
                   check = False
 
-            if check: # le numero f[s1] est valide alors on essaye de l'atribuer au sommet s 
-               f[s] = f[s1] + k
-               l.append(s)
+            if check: # le numero f[s1] + k est valide alors on essaye de l'atribuer au sommet s2
+               f[s2] = f[s1] + k
+               l.append(s2)
                return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
                i = return_recursif[3]
                if return_recursif[0]:
                   return return_recursif
                else:
-                  f[s] = None
-                  l.remove(s)
+                  f[s2] = None
+                  l.remove(s2)
                   continue
 
             check = True # regardons si f[s1] - k est un numero atribuable
@@ -97,16 +109,16 @@ def algorithme_backtrack_recursif(G, f, l, n, k ,i):
                if f[j] == f[s1] - k and j != s1:
                   check = False
 
-            if check: # le numero f[s1] est valide alors on essaye de l'atribuer au sommet s 
-               f[s] = f[s1] - k
-               l.append(s)
+            if check: # le numero f[s1] - k est valide alors on essaye de l'atribuer au sommet s2
+               f[s2] = f[s1] - k
+               l.append(s2)
                return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
                i = return_recursif[3]
                if return_recursif[0]:
                   return return_recursif
                else:
-                  f[s] = None
-                  l.remove(s)
+                  f[s2] = None
+                  l.remove(s2)
                   continue
             
          except StopIteration:
@@ -131,17 +143,12 @@ def eval(G, f):
          somme += i
    return somme
 
-#Max d'itération que l'algo 2 peut faire.
-#5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
-#Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
-MAX_ITERATIONS_PROBA = 5000
-
 '''
 entree : 
 G : Graphe a analyser
 
 sortie :
-0 : Booleen, vrai si l'algorithme trouve une solution
+0 : Booleen, vrai si l'algorithme trouve une evaluation
 1 : Solution trouvee par l'algorithme
 '''
 def algorithme_probabilise(G):  
@@ -226,8 +233,8 @@ entree :
 G : Graphe a analyser
 
 sortie : 
-0 : Booleen, vrai ssi l'algorithme trouve une permutation
-1 : Permutation trouvee
+0 : Booleen, vrai ssi l'algorithme trouve une evaluation
+1 : Evaluation trouvee
 2 : Booleen, vrai ssi l'algorithme 2 est appelee
 3 : Booleen, vrai ssi l'algortihme 1 depasse son seuil
 4 : Temps d'excecution de l'algorithme 1

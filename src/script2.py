@@ -17,7 +17,7 @@ for i in range(nombreGraphes):
    retour = algo.algorithme_hybride(graphe)
    if retour[0] and not grapheAffiche:
       #dg.dessiner_graphe(graphe)
-      dg.dessiner_graphe_solution(graphe, retour[1])
+      dg.dessiner_graphe_evalution(graphe, retour[1])
       #grapheAffiche = True
    observation = {
       'Reussi': retour[0],
@@ -34,8 +34,3 @@ for i in range(nombreGraphes):
 print("Temps total d'excecution en secondes : ", tempsTotal)
 
 stats.print_statistiques_data(data)
-
-
-
-
-

@@ -11,7 +11,7 @@ def dessiner_graphe(G):
 
 # G : graphe a dessiner
 # f : liste representant la permutation 
-def dessiner_graphe_solution(G, f):
+def dessiner_graphe_evalution(G, f):
    
    # attribuer pour chaque sommet sa permutation
    for sommet in G.nodes():

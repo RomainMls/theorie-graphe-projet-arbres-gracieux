@@ -112,3 +112,37 @@ def enregistrer_donnees(data):
             obs['Temps2'],
             obs['Temps3']
         ])
+         
+def print_statistiques_data_algorithme2(data):
+   '''
+   Statistiques interessantes a etudier : 
+
+      - Pourcentage de reussite
+      - Temps d'excecution en cas de reussite
+      - Temps d'excecution en cas d'echec
+   '''
+   nombreGraphes = len(data)
+   var1 = [obs['Temps'] for obs in data if obs['Reussi']]
+   var2 = [obs['Temps'] for obs in data if not obs['Reussi']]
+
+   print("Pourcentage de reussite de l'algorithme : ", 100 * len(var1)/nombreGraphes)
+   print()
+
+   print("Cas de reussite")
+   if len(var1) :
+      print_resume(var1)
+   else :
+      print("Liste vide")
+   print()
+
+   print("Cas d'echec")
+   if len(var2) :
+      print_resume(var2)
+   else :
+      print("Liste vide")
+   print()
+
+   plt.boxplot([var1, var2], labels=['Reussi', 'Echec'])
+   plt.title("Temps d excecution de l'algorithme")
+   plt.ylabel('Temps en secondes')
+   plt.show()

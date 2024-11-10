@@ -19,8 +19,6 @@ for i in range(nombreGraphes):
       'Temps3': retour[4] + retour[5]
    }
    data.append(observation)  
-   tempsTotal += retour[4] + retour[5]
-   i+=1
 
 print("Temps total d'excecution en secondes : ", tempsTotal)
 

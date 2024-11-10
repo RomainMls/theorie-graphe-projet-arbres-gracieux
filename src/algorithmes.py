@@ -228,64 +228,6 @@ def algorithme_probabilise(G):
       return False, f
    return True, f
 
-def algo2(G):
-   t = 100.0 # Temperature
-   a = 0.999 # Facteur de refroidissement pour la temperature
-   nb_iterations = 0
-   n = nx.number_of_nodes(G)
-
-   f = [None] * n
-   for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
-      f[i] = n - 1 - i
-
-   perm_min = f.copy() # permutations temporaire minimisant eval
-
-   memoireTabou = deque(maxlen=(n//3)) # FIFO des permutations minimum obtenues
-
-   v = eval(G, f)
-   
-   while v != 0 and nb_iterations <= MAX_ITERATIONS_PROBA:
-      perm_min = f.copy()
-      perm_temp = f.copy() 
-      # perm_min = perm_temp = f
-
-      x1, y1 = random.randint(0, n - 1),random.randint(0, n - 1)
-      perm_min[x1] = f[y1]
-      perm_min[y1] = f[x1]
-      eval_min = eval(G, perm_min)
-
-      for i in range(2 * n):
-         perm_temp = f.copy()
-         x2, y2 = random.randint(0, n - 1),random.randint(0, n - 1)
-         perm_temp[x2] = f[y2]
-         perm_temp[y2] = f[x2]
-         if eval(G, perm_temp) < eval_min:
-            x1, y1 = x2, y2
-            perm_min = perm_temp.copy()
-
-      # verifier que perm minimum n'a pas deja ete parcourue recemment
-      if perm_min in memoireTabou:
-         continue
-      
-      if eval_min < v or random.random() < t/150.0:
-         print(eval_min)
-         v = eval_min
-         f[x2] = f[y2]
-         f[y2] = f[x2]
-         memoireTabou.append(f)
-
-      if eval_min == 0:
-         return True, perm_min
-      
-      t *= a
-      nb_iterations += 1
-      if not nb_iterations % 150:
-         t = 100.0
-   
-   if nb_iterations > MAX_ITERATIONS_PROBA:
-      return False, f
-   return True, f
-
 '''
 entree : 
 G : Graphe a analyser

@@ -4,7 +4,7 @@ import algorithmes as algo
 import dessiner_graphes as dg
 import stats
 
-nombreSommets = 25
+nombreSommets = 17
 nombreGraphes = 1000
 data = []
 tempsTotal = 0
@@ -18,7 +18,9 @@ for i in range(nombreGraphes):
       'Temps2': retour[5],
       'Temps3': retour[4] + retour[5]
    }
-   data.append(observation)  
+   data.append(observation) 
+   if not i%50:
+      print(i)
 
 print("Temps total d'excecution en secondes : ", tempsTotal)
 

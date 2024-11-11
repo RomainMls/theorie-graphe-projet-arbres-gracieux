@@ -14,7 +14,7 @@ Max d'itération que l'algo 2 peut faire.
 5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
 Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
 '''
-MAX_ITERATIONS_PROBA = 5000
+MAX_ITERATIONS_PROBA = 10000000
 
 def verifier_evaluation(G, f):
    n = len(f)
@@ -51,7 +51,7 @@ def algorithme_backtrack(G):
    f = [None] * n # evalution vue comme permutation des sommets
    f[nx.center(G)[0]] = 0 # numeroter le centre 0
    l = [nx.center(G)[0]] # liste des sommets deja numerote
-   return algorithme_backtrack_recursif(G, f, l, n, n - 1, 0)
+   return algorithme_backtrack_recursif(G, f, n, n - 1, 0)
 
 '''
 entree :
@@ -67,64 +67,70 @@ sortie :
 1 : Une solution gracieuse si la fonction en trouve une
 2 : Booleen, vrai si l'algorithme s'arrete car il depasse le seuil
 '''
-def algorithme_backtrack_recursif(G, f, l, n, k ,i):
-   if k == 0:
-      return True, f, False, i
+def algorithme_backtrack_recursif(G, f, n, m , k):
+   if m == 0:
+      return True, f, k
    
-   seuil = COEF_SEUIL * max(100, (n-18) * 1000)
-   if i > seuil and seuil != 0: 
-      return False, [], True, i
+   seuil = 0.3 * max(1000 * n + 5000, (n - 19) * 11000 - 1000)
+   if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
+      return False, [], k
    
-   for s1 in l: # iteration sur chaque sommet deja numerote
-      iterateur = nx.neighbors(G, s1) # iterateur des voisins de s1
-      while True:
-         try:
-            s2 = next(iterateur) # s2 est un sommet voisin de s1
-            if f[s2] != None: # s2 n'est pas deja numerote 
-               continue
-
-            check = True # regardons si f[s1] + k est un numero atribuable
-            if f[s1] + k > n -1 : # depasse-t-il les bornes ?
-               check = False
-            for j in range(n): # est-il deja atribue 
-               if f[j] == f[s1] + k and j != s1:
-                  check = False
-
-            if check: # le numero f[s1] + k est valide alors on essaye de l'atribuer au sommet s2
-               f[s2] = f[s1] + k
-               l.append(s2)
-               return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
-               i = return_recursif[3]
-               if return_recursif[0]:
-                  return return_recursif
-               else:
-                  f[s2] = None
-                  l.remove(s2)
+   # pour chaque sommet permute vp
+   for vp in range(n):
+      if f[vp] != None:
+         
+         iterateur = nx.neighbors(G, vp)
+         # iterer pour chaque voisins de np non permute
+         while True:
+            try:
+               v = next(iterateur)
+               if f[v] != None: # sommet deja permute 
                   continue
 
-            check = True # regardons si f[s1] - k est un numero atribuable
-            if f[s1] - k < 0: # est-il positif ?
-               check = False
-            for j in range(n): # est-il deja atribue 
-               if f[j] == f[s1] - k and j != s1:
+               # vp et v voisins avec vp attribue mais pas v
+
+               check = True
+
+               if f[vp] + m > n - 1:
                   check = False
 
-            if check: # le numero f[s1] - k est valide alors on essaye de l'atribuer au sommet s2
-               f[s2] = f[s1] - k
-               l.append(s2)
-               return_recursif = algorithme_backtrack_recursif(G, f, l, n, k - 1, i + 1)
-               i = return_recursif[3]
-               if return_recursif[0]:
-                  return return_recursif
-               else:
-                  f[s2] = None
-                  l.remove(s2)
-                  continue
+               for i in range(n):
+                  if f[i] == f[vp] + m and i != vp:
+                     check = False 
+
+               if check: #Cas ou le label f(vp) + m est valide et pas encore utilise
+                  f[v] = f[vp] + m
+                  return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
+                  k = return_recursif[2]
+                  if not return_recursif[0]:
+                     f[v] = None
+                     continue
+                  else:
+                     return return_recursif
+
+               check = True
+
+               if f[vp] - m <= 0:
+                  check = False
+
+               for i in range(n):
+                  if f[i] == f[vp] - m and i != vp:
+                     check = False
+
+               if check: #Cas ou le label f(vp) - m est valide et pas encore utilise
+                  f[v] = f[vp] - m
+                  return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
+                  k = return_recursif[2]
+                  if not return_recursif[0]:
+                     f[v] = None
+                     continue
+                  else:
+                     return return_recursif
             
-         except StopIteration:
-            break
-        
-   return False, [], False, i
+            except StopIteration:
+               break
+         
+   return False, [], k
 
 def eval(G, f):
    n = nx.number_of_nodes(G)
@@ -153,9 +159,13 @@ sortie :
 '''
 def algorithme_probabilise(G):  
    t = 100.0 # Temperature
-   a = 0.999 # Facteur de refroidissement pour la temperature
+   a = 0.995 # Facteur de refroidissement pour la temperature
    nb_iterations = 0
    n = nx.number_of_nodes(G)
+
+   # optimisation
+   c = 0 # compteur d'iteration sans ameliorations
+   ftemp = [None] * n
 
    f = [None] * n
    for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
@@ -174,6 +184,8 @@ def algorithme_probabilise(G):
       liste_paires_sommets = []
       for i in range(0, 2 * n): #Choisir aleatoirement 2n paires de sommets
          x, y = random.randint(0, n - 1),random.randint(0, n - 1)
+         while x == y:
+            x, y = random.randint(0, n - 1),random.randint(0, n - 1)
          liste_paires_sommets.append((x,y))
 
       #Pour toutes les paires de sommets x,y on permute, on évalue, on sauvegarde la permutation et son évaluation
@@ -191,11 +203,8 @@ def algorithme_probabilise(G):
          f_copie[y] = f[y]
 
       #Prendre la paire qui minimise Eval
-      pire_somme = 0
-      for i in range(n):
-         pire_somme += i
 
-      vpMin = [pire_somme, (0, 0)]
+      vpMin = vp_liste[0]
       for element in vp_liste:
          if element[0] <= vpMin[0]:
             vpMin = [element[0], element[1]]
@@ -205,13 +214,15 @@ def algorithme_probabilise(G):
       if (f[vpMin[1][0]], f[vpMin[1][1]]) in memoireSwaps or (f[vpMin[1][1]], f[vpMin[1][0]]) in memoireSwaps:
          swapAvant = True
 
+      c += 1
       if not swapAvant:
          if v > vpMin[0] or random.random() < t/150.0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
             memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
             v = vpMin[0] #Update v par le minimum
-            
+            c = 0
+      
       elif vpMin[0] == 0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
             f[vpMin[1][1]] = f_copie[vpMin[1][0]]
@@ -221,9 +232,14 @@ def algorithme_probabilise(G):
       f_copie = f.copy()
       nb_iterations += 1
 
-      if nb_iterations % 250 == 0:
-         t = 100.0
-
+      if c == 10:
+         ftemp = f.copy()
+         for i in range(n):
+            #ftemp[i] = (f[i] + 1)%n 
+            ftemp[i] = f[n - 1 - i]
+         f = ftemp.copy()
+         v = eval(G, f)
+         c = 0
    if nb_iterations > MAX_ITERATIONS_PROBA:
       return False, f
    return True, f
@@ -247,7 +263,7 @@ def algorithme_hybride(G):
    if retour1[0]:
       return True, retour1[1], False, False, delta1, 0
    debut2 = time.time()
-   retour2 = algo2(G)
+   retour2 = algorithme_probabilise(G)
    delta2 = time.time() - debut2
    if retour2[0]:
       return True, retour2[1], True, retour1[2], delta1, delta2

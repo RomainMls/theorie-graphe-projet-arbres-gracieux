@@ -6,7 +6,7 @@ import dessiner_graphes as dg
 import stats
 
 nombreSommets = 25
-nombreGraphes = 20
+nombreGraphes = 100
 data = []
 for i in range(nombreGraphes):
    tempsInitial = time.time()
@@ -17,5 +17,6 @@ for i in range(nombreGraphes):
       'Temps': delta
    }
    data.append(observation)  
+   print(i)
 
 stats.print_statistiques_data_algorithme2(data)

@@ -1,3 +1,4 @@
+# Evalue la performance de l'algorithme 3 sur x arbres n sommets
 import networkx as nx
 
 import modules.algorithmes as algo
@@ -18,6 +19,7 @@ for i in range(nombreGraphes):
       'Temps2': retour[5],
       'Temps3': retour[4] + retour[5]
    }
+   tempsTotal += retour[4] + retour[5]
    data.append(observation) 
    if not i%50:
       print(i)

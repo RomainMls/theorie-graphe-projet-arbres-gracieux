@@ -236,7 +236,8 @@ def algorithme_probabilise(G):
          f = f_copie.copy()
          v = eval(G, f)
          c = 0
-
+         t = 100.0
+    
    return True, f
 
 '''

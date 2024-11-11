@@ -1,3 +1,4 @@
+# Trouve une solution gracieuse pour tous les arbres a x sommets
 import networkx as nx
 
 import modules.algorithmes as algo

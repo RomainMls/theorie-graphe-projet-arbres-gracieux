@@ -232,7 +232,7 @@ def algorithme_probabilise(G):
       f_copie = f.copy()
       nb_iterations += 1
 
-      if c == 10:
+      if c == 3:
          ftemp = f.copy()
          for i in range(n):
             ftemp[i] = (f[i] + 1)%n 

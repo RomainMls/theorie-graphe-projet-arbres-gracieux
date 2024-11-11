@@ -1,8 +1,8 @@
 import networkx as nx
 
-import algorithmes as algo
-import dessiner_graphes as dg
-import stats
+import modules.algorithmes as algo
+import modules.dessiner_graphes as dg
+import modules.statitstiques as stats
 
 nombreSommets = 25
 nombreGraphes = 1000

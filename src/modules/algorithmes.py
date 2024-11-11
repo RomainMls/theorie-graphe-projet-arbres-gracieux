@@ -4,92 +4,93 @@ import time
 from collections import deque
 import networkx as nx
 
-# Parametres
-
-# Coefficient du seuil est un multiplicateur direct du seuil de l'algorithme 1
-COEF_SEUIL = 1
-
+''''
+Input :
+G : Graphe a analyser
+f : Evalutation a verifier
+Output : 
+Bool, vrai ssi f est une solution gracieuse de G
 '''
-Max d'itération que l'algo 2 peut faire.
-5000 par défault : bon compromis entre temps et nombre d'arbres gracieux trouvé
-Si on veut chercher jusqu'à trouver un arbre gracieux, mettre un plus grand nombre
-'''
-MAX_ITERATIONS_PROBA = 10000000
-
 def verifier_evaluation(G, f):
    n = len(f)
    if n != nx.number_of_nodes(G):
       return False
 
    for i in range(n):
-      if f[i] > n or f[i] < 0:
+      if f[i] > n or f[i] < 0: # verifie que f(i) est dans les bornes {0,...,n - 1}
          return False
       
       for j in range(n):
-         if f[i] == f[j] and i != j:
+         if f[i] == f[j] and i != j: # verifie que f(i) est unique et donc f est injective
             return False
 
-   liste = [None] * (n-1)
+   listeDelta = [None] * (n-1)
    i = 0
 
    for arete in G.edges():
       delta = abs(f[arete[0]] - f[arete[1]])
-      liste[i] = delta 
+      listeDelta[i] = delta 
 
-      # verifier que delta est unique
+      # verifier que chaque delta est unique
       for j in range(n-1):
-         if liste[i] == liste[j] and i != j:
+         if listeDelta[i] == listeDelta[j] and i != j:
             return False
          
       i += 1
          
    return True 
 
-# G : graphe a analyser
+'''
+Input :
+G : Graphe a analyser
+Output :
+0 : Booleen, vrai ssi la fonction trouve une solution
+1 : Une solution gracieuse si la fonction en trouve une
+2 : Booleen, vrai si l'algorithme s'arrete car il depasse le seuil
+'''
 def algorithme_backtrack(G):
-   n = nx.number_of_nodes(G) # nombre de sommets
-   f = [None] * n # evalution vue comme permutation des sommets
-   f[nx.center(G)[0]] = 0 # numeroter le centre 0
-   l = [nx.center(G)[0]] # liste des sommets deja numerote
+   n = nx.number_of_nodes(G)
+   f = [None] * n # Evalution vue comme permutation des sommets
+   f[nx.center(G)[0]] = 0 # Numeroter le centre 0
    return algorithme_backtrack_recursif(G, f, n, n - 1, 0)
 
 '''
-entree :
+Input :
 G : Graphe a analyser
 f : Evaluation partielle a analyser
 l : liste des sommets numerotes
 n : Nombre de sommets
-k : numero a attribuer a un sommet 
-i : Nombre d'appels recursifs
+m : numero a attribuer a un sommet 
+k : Nombre d'appels recursifs
 
-sortie :
+Output :
 0 : Booleen, vrai si la fonction trouve une solution
 1 : Une solution gracieuse si la fonction en trouve une
 2 : Booleen, vrai si l'algorithme s'arrete car il depasse le seuil
+3 : Le nombre d'appels recursifs effectues
 '''
 def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
    seuil = 0.25 * max(1000 * n + 5000, (n - 19) * 11000 - 1000)
-   if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
+   if k > seuil:
       return False, [], k
    
-   # pour chaque sommet permute vp
+   # pour tout sommet 
    for vp in range(n):
-      if f[vp] != None:
+      if f[vp] != None: # vp est un sommet deja numerote 
          
          iterateur = nx.neighbors(G, vp)
-         # iterer pour chaque voisins de np non permute
+         # iterer pour chaque voisins de vp non numerote
+         
          while True:
             try:
                v = next(iterateur)
-               if f[v] != None: # sommet deja permute 
+               if f[v] != None: # Verifie que v (voisin de vp) n'est pas deja numerote 
                   continue
 
-               # vp et v voisins avec vp attribue mais pas v
-
-               check = True
+               check = True # Check restera vrai si f(vp) + m est valide
 
                if f[vp] + m > n - 1:
                   check = False
@@ -98,15 +99,13 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
                   if f[i] == f[vp] + m and i != vp:
                      check = False 
 
-               if check: #Cas ou le label f(vp) + m est valide et pas encore utilise
-                  f[v] = f[vp] + m
+               if check: # Cas ou le label f(vp) + m est valide et pas encore attribue
+                  f[v] = f[vp] + m # On attribue f(vp) + m a f(v)
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
-                  if not return_recursif[0]:
-                     f[v] = None
-                     continue
-                  else:
+                  if return_recursif[0]:
                      return return_recursif
+                  f[v] = None
 
                check = True
 
@@ -117,21 +116,26 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
                   if f[i] == f[vp] - m and i != vp:
                      check = False
 
-               if check: #Cas ou le label f(vp) - m est valide et pas encore utilise
+               if check: # Cas ou le label f(vp) - m est valide et pas encore utilise
                   f[v] = f[vp] - m
                   return_recursif = algorithme_backtrack_recursif(G, f, n, m - 1, k + 1)
                   k = return_recursif[2]
-                  if not return_recursif[0]:
-                     f[v] = None
-                     continue
-                  else:
+                  if return_recursif[0]:
                      return return_recursif
+                  f[v] = None
             
             except StopIteration:
                break
          
    return False, [], k
 
+'''
+Input :
+G : Graphe a analyser
+f : Evalutation a evaluer
+Output : 
+Valeur de l'evaluation
+'''
 def eval(G, f):
    n = nx.number_of_nodes(G)
    if n != len(f):
@@ -150,39 +154,35 @@ def eval(G, f):
    return somme
 
 '''
-entree : 
+Input : 
 G : Graphe a analyser
 
-sortie :
+Output :
 0 : Booleen, vrai si l'algorithme trouve une evaluation
 1 : Solution trouvee par l'algorithme
 '''
 def algorithme_probabilise(G):  
    t = 100.0 # Temperature
    a = 0.995 # Facteur de refroidissement pour la temperature
-   nb_iterations = 0
    n = nx.number_of_nodes(G)
 
-   # optimisation
-   c = 0 # compteur d'iteration sans ameliorations
-   ftemp = [None] * n
+   c = 0 # compteur d'iterations dans un minimum local
 
+   memoireSwaps = deque(maxlen=(n//3)) # tabu search
+   # file des swap effectues dans les n//3 iterations precedentes
+   
    f = [None] * n
-   for i in range(n): #Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
-      f[i] = n - 1 - i
+   for i in range(n): # Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
+      f[i] = i
    
    f_copie = f.copy() #Copie pour effectuer les permutations temporaires
-
-   v = eval(G, f)
-
-   memoireSwaps = deque(maxlen=(n//3) + 1)
-
-   while v != 0 and nb_iterations <= MAX_ITERATIONS_PROBA:
+   v = eval(G, f) 
+   while v != 0:
 
       # x,y sont des sommets
       # dans f se trouvent leur label
       liste_paires_sommets = []
-      for i in range(0, 2 * n): #Choisir aleatoirement 2n paires de sommets
+      for i in range(0, 2 * n): # Choisir aleatoirement 2n paires de sommets
          x, y = random.randint(0, n - 1),random.randint(0, n - 1)
          while x == y:
             x, y = random.randint(0, n - 1),random.randint(0, n - 1)
@@ -203,7 +203,6 @@ def algorithme_probabilise(G):
          f_copie[y] = f[y]
 
       #Prendre la paire qui minimise Eval
-
       vpMin = vp_liste[0]
       for element in vp_liste:
          if element[0] <= vpMin[0]:
@@ -214,7 +213,7 @@ def algorithme_probabilise(G):
       if (f[vpMin[1][0]], f[vpMin[1][1]]) in memoireSwaps or (f[vpMin[1][1]], f[vpMin[1][0]]) in memoireSwaps:
          swapAvant = True
 
-      c += 1
+      c += 1 # incrementation du compteur de minimum local
       if not swapAvant:
          if v > vpMin[0] or random.random() < t/150.0:
             f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
@@ -230,18 +229,14 @@ def algorithme_probabilise(G):
             v = vpMin[0]
       t *= a
       f_copie = f.copy()
-      nb_iterations += 1
 
-      if c == 3:
-         ftemp = f.copy()
+      if c == 5: # il faut s'echapper du minimum local
          for i in range(n):
-            ftemp[i] = (f[i] + 1)%n 
-            #ftemp[i] = f[n - 1 - i]
-         f = ftemp.copy()
+            f_copie[i] = (f[i] + 1)%n # translation de chaque numero
+         f = f_copie.copy()
          v = eval(G, f)
          c = 0
-   if nb_iterations > MAX_ITERATIONS_PROBA:
-      return False, f
+
    return True, f
 
 '''
@@ -260,11 +255,15 @@ def algorithme_hybride(G):
    debut1 = time.time()
    retour1 = algorithme_backtrack(G)
    delta1 = time.time() - debut1
+
    if retour1[0]:
       return True, retour1[1], False, False, delta1, 0
+   
    debut2 = time.time()
    retour2 = algorithme_probabilise(G)
    delta2 = time.time() - debut2
+
    if retour2[0]:
       return True, retour2[1], True, retour1[2], delta1, delta2
+   
    return False, [], True, retour1[2], delta1, delta2 

@@ -4,7 +4,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
-graphes = nx.read_graph6("data/trees16.g6")
+graphes = nx.read_graph6("data/trees17.g6")
 nombreGraphes = len(graphes)
 data = []
 tempsTotal = 0

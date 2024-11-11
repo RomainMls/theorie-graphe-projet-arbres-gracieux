@@ -5,7 +5,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stat
 
-graphe = nx.read_graph6("graphe.g6")
+graphe = nx.random_tree(10)
 dg.dessiner_graphe(graphe)
 retour = algo.algorithme_hybride(graphe)
 if retour[0]:

@@ -5,7 +5,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
-nombreSommets = 25
+nombreSommets = 20
 nombreGraphes = 1000
 data = []
 tempsTotal = 0

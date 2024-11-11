@@ -16,6 +16,9 @@ def verifier_evaluation(G, f):
    if n != nx.number_of_nodes(G):
       return False
 
+   if n != nx.number_of_edges(G) + 1:
+      return False
+
    for i in range(n):
       if f[i] > n or f[i] < 0: # verifie que f(i) est dans les bornes {0,...,n - 1}
          return False
@@ -50,6 +53,8 @@ Output :
 '''
 def algorithme_backtrack(G):
    n = nx.number_of_nodes(G)
+   if n != nx.number_of_edges(G) + 1:
+      return False
    f = [None] * n # Evalution vue comme permutation des sommets
    f[nx.center(G)[0]] = 0 # Numeroter le centre 0
    return algorithme_backtrack_recursif(G, f, n, n - 1, 0)
@@ -140,6 +145,9 @@ def eval(G, f):
    n = nx.number_of_nodes(G)
    if n != len(f):
       return False
+   
+   if n != nx.number_of_edges(G) + 1:
+      return False
 
    # Faire le set Im(g), qui comporte toutes les différences entre les sommets voisins
    Im_g = set()
@@ -161,11 +169,13 @@ Output :
 0 : Booleen, vrai si l'algorithme trouve une evaluation
 1 : Solution trouvee par l'algorithme
 '''
-def algorithme_probabilise(G):  
+def algorithme_probabilise(G): 
    t = 100.0 # Temperature
    a = 0.995 # Facteur de refroidissement pour la temperature
    n = nx.number_of_nodes(G)
-
+   if n != nx.number_of_edges(G) + 1:
+      return False
+   
    c = 0 # compteur d'iterations dans un minimum local
 
    memoireSwaps = deque(maxlen=(n//3)) # tabu search
@@ -253,6 +263,8 @@ sortie :
 5 : Temps d'excecution de l'algorithme 2
 ''' 
 def algorithme_hybride(G):
+   if nx.number_of_nodes(G) != nx.number_of_edges(G) + 1:
+      return False
    debut1 = time.time()
    retour1 = algorithme_backtrack(G)
    delta1 = time.time() - debut1

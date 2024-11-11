@@ -5,7 +5,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
-graphes = nx.read_graph6("data/trees17.g6")
+graphes = nx.read_graph6("data/trees18.g6")
 nombreGraphes = len(graphes)
 data = []
 tempsTotal = 0
@@ -23,7 +23,7 @@ for G in graphes:
    data.append(observation)  
    tempsTotal += retour[4] + retour[5]
    i+=1
-   if not i%100:
+   if not (i)%100:
       print(i)
 
 print("Temps total d'excecution en secondes : ", tempsTotal)

@@ -1,3 +1,4 @@
+# Test l'algorithme pour un graphe donne
 import networkx as nx
 
 import modules.algorithmes as algo

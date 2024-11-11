@@ -3,7 +3,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 
 def print_resume(observation):
-   print("resume en ms : ")
+   print("Resume en ms : ")
    print("Nombre d'observation : ", len(observation))
    print("Moyenne : ", 1000 * np.mean(observation))
    print("Medianne : ", 1000 * np.median(observation))
@@ -100,7 +100,7 @@ def print_statistiques_data(data):
    plt.show()
 
 def enregistrer_donnees(data):
-   with open('output_data.csv', mode='w', newline='') as file:
+   with open('Output_data.csv', mode='w', newline='') as file:
       writer = csv.writer(file)
       writer.writerow(['Reussi', 'Algorithme 2', 'Seuil', 'Temps1', 'Temps2', 'Temps3'])
       for obs in data:

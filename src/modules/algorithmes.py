@@ -71,7 +71,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = 0.3 * max(1000 * n + 5000, (n - 19) * 11000 - 1000)
+   seuil = 0.25 * max(1000 * n + 5000, (n - 19) * 11000 - 1000)
    if k > seuil and seuil != 0: #Seuil definit seulement pour les arbres a plus de 19 sommets
       return False, [], k
    
@@ -235,8 +235,8 @@ def algorithme_probabilise(G):
       if c == 10:
          ftemp = f.copy()
          for i in range(n):
-            #ftemp[i] = (f[i] + 1)%n 
-            ftemp[i] = f[n - 1 - i]
+            ftemp[i] = (f[i] + 1)%n 
+            #ftemp[i] = f[n - 1 - i]
          f = ftemp.copy()
          v = eval(G, f)
          c = 0

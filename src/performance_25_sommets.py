@@ -4,7 +4,7 @@ import algorithmes as algo
 import dessiner_graphes as dg
 import stats
 
-nombreSommets = 17
+nombreSommets = 25
 nombreGraphes = 1000
 data = []
 tempsTotal = 0

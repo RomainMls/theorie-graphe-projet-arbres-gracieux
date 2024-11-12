@@ -1,18 +1,23 @@
-import csv
 import numpy as np
 from matplotlib import pyplot as plt
 
-def print_resume(observation):
-   print("Resume en ms : ")
-   print("Nombre d'observation : ", len(observation))
-   print("Moyenne : ", 1000 * np.mean(observation))
-   print("Medianne : ", 1000 * np.median(observation))
-   print("Minimum", 1000 * np.min(observation))
-   print("Q1 : ", 1000 * np.percentile(observation, 25))
-   print("Q3 : ", 1000 * np.percentile(observation, 75))
-   print("Max : ", 1000 * np.max(observation))
+def ecrire_resume(observation, file):
+   print("Resume en ms : ", file=file)
+   print("Nombre d'observation : ", len(observation), file=file)
+   print("Moyenne : ", 1000 * np.mean(observation), file=file)
+   print("Medianne : ", 1000 * np.median(observation), file=file)
+   print("Minimum", 1000 * np.min(observation), file=file)
+   print("Q1 : ", 1000 * np.percentile(observation, 25), file=file)
+   print("Q3 : ", 1000 * np.percentile(observation, 75), file=file)
+   print("Max : ", 1000 * np.max(observation), file=file)
 
-def print_statistiques_data(data):
+'''
+Ecrit dans un fichier les statistiques et boites a moustaches
+Input : 
+data  : liste d'observations de l'algorithme 3
+nomFichier : Nom du fichier
+Outpu'''
+def ecrire_data(data, nomFichier):
    '''
    Statistiques interessantes a etudier : 
 
@@ -39,110 +44,67 @@ def print_statistiques_data(data):
 
    var4 = [obs['Temps2'] for obs in data if obs['Algorithme 2'] and obs['Reussi']]
    var5 = [obs['Temps2'] for obs in data if obs['Algorithme 2'] and not obs['Reussi']]
+   tempsTotal = 0
+   for obs in data:
+      tempsTotal += obs['TempsTotal']
 
-   print("Pourcentage de reussite de l'algorithme 1 : ", 100 * len(var1)/nombreGraphes)
-   print("Pourcentage d'incapacite de l'algorithme 1 : ", 100 * len(var2)/nombreGraphes)
-   print("Pourcentage de depassement du seuil de l'algorithme 1 : ", 100 * len(var3)/nombreGraphes)
-   print()
+   with open(nomFichier+".txt", "w") as file: 
+      print("Temps d'excecution total : ", tempsTotal, file=file)
+      print("Pourcentage de reussite de l'algorithme 1 : ", 100 * len(var1)/nombreGraphes, file=file)
+      print("Pourcentage d'incapacite de l'algorithme 1 : ", 100 * len(var2)/nombreGraphes, file=file)
+      print("Pourcentage de depassement du seuil de l'algorithme 1 : ", 100 * len(var3)/nombreGraphes, file=file)
+      print(file=file)
 
-   if len(var4) + len(var5) :
-      print("Pourcentage de reussite de l'algorithme 2 : ", 100 * len(var4)/(len(var4)+len(var5)))
+      if len(var4) + len(var5) :
+         print("Pourcentage de reussite de l'algorithme 2 : ", 100 * len(var4)/(len(var4)+len(var5)), file=file)
 
-   print("Algorithme 1")
-   print()
+      print("Algorithme 1", file=file)
+      print(file=file)
 
-   print("Reussi")
-   if len(var1) :
-      print_resume(var1)
-   else :
-      print("Liste vide")
-   print()
+      print("Reussi", file=file)
+      if len(var1) :
+         ecrire_resume(var1, file=file)
+      else :
+         print("Liste vide", file=file)
+      print(file=file)
 
-   print("Ne peut pas resoudre")
-   if len(var2) :
-      print_resume(var2)
-   else :
-      print("Liste vide")
-   print()
+      print("Ne peut pas resoudre", file=file)
+      if len(var2) :
+         ecrire_resume(var2, file=file)
+      else :
+         print("Liste vide", file=file)
+      print(file=file)
 
-   print("Depasse le seuil")
-   if len(var3) :
-      print_resume(var3)
-   else :
-      print("Liste vide")
-   print()
+      print("Depasse le seuil", file=file)
+      if len(var3) :
+         ecrire_resume(var3, file=file)
+      else :
+         print("Liste vide", file=file)
+      print(file=file)
+
+      print("Algorithme 2", file=file)
+      print(file=file)
+
+      print("Reussi", file=file)
+      if len(var4) :
+         ecrire_resume(var4, file=file)
+      else :
+         print("Liste vide", file=file)
+      print(file=file)
+
+      print("Depasse le nombre maximum d'iterations", file=file)
+      if len(var5) :
+         ecrire_resume(var5)
+      else :
+         print("Liste vide", file=file)
+      print(file=file)
 
    plt.boxplot([var1, var2, var3], labels=['Reussi', 'Ne peut pas resoudre', 'Depasse le seuil'])
    plt.title("Temps d excecution de l'algorithme 1")
    plt.ylabel('Temps en secondes')
-   plt.show()
-
-   print("Algorithme 2")
-   print()
-
-   print("Reussi")
-   if len(var4) :
-      print_resume(var4)
-   else :
-      print("Liste vide")
-   print()
-
-   print("Depasse le nombre maximum d'iterations")
-   if len(var5) :
-      print_resume(var5)
-   else :
-      print("Liste vide")
-   print()
+   plt.savefig(nomFichier+"_1.png", format="png")
 
    plt.boxplot([var4, var5], labels=['Reussi', "Depasse le nombre maximum d'iterations"])
    plt.title("Temps d excecution de l'algorithme 2")
    plt.ylabel('Temps en secondes')    
-   plt.show()
-
-def enregistrer_donnees(data):
-   with open('Output_data.csv', mode='w', newline='') as file:
-      writer = csv.writer(file)
-      writer.writerow(['Reussi', 'Algorithme 2', 'Seuil', 'Temps1', 'Temps2', 'Temps3'])
-      for obs in data:
-         writer.writerow([
-            obs['Reussi'],
-            obs['Algorithme 2'],
-            obs['Seuil'],
-            obs['Temps1'],
-            obs['Temps2'],
-            obs['Temps3']
-        ])
-         
-def print_statistiques_data_algorithme2(data):
-   '''
-   Statistiques interessantes a etudier : 
-
-      - Pourcentage de reussite
-      - Temps d'excecution en cas de reussite
-      - Temps d'excecution en cas d'echec
-   '''
-   nombreGraphes = len(data)
-   var1 = [obs['Temps'] for obs in data if obs['Reussi']]
-   var2 = [obs['Temps'] for obs in data if not obs['Reussi']]
-
-   print("Pourcentage de reussite de l'algorithme : ", 100 * len(var1)/nombreGraphes)
-   print()
-
-   print("Cas de reussite")
-   if len(var1) :
-      print_resume(var1)
-   else :
-      print("Liste vide")
-   print()
-
-   print("Cas d'echec")
-   if len(var2) :
-      print_resume(var2)
-   else :
-      print("Liste vide")
-   print()
-
-   plt.boxplot([var1, var2], labels=['Reussi', 'Echec'])
-   plt.title("Temps d excecution de l'algorithme")
-   plt.ylabel('Temps en secondes')
-   plt.show()
+   plt.savefig(nomFichier+"_2.png", format="png")

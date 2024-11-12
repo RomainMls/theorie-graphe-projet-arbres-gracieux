@@ -254,13 +254,14 @@ def algorithme_probabilise(G):
 entree : 
 G : Graphe a analyser
 
-sortie : 
-0 : Booleen, vrai ssi l'algorithme trouve une evaluation
-1 : Evaluation trouvee
-2 : Booleen, vrai ssi l'algorithme 2 est appelee
-3 : Booleen, vrai ssi l'algortihme 1 depasse son seuil
-4 : Temps d'excecution de l'algorithme 1
-5 : Temps d'excecution de l'algorithme 2
+sortie (sous forme de dictionnaire): 
+'Reussi' : Booleen, vrai ssi l'algorithme trouve une evaluation
+'Evaluation' : Evaluation trouvee
+'Algorithme 2 : Booleen, vrai ssi l'algorithme 2 est appelee
+'Seuil' : Booleen, vrai ssi l'algortihme 1 depasse son seuil
+'Temps1' : Temps d'excecution de l'algorithme 1
+'Temps2' : Temps d'excecution de l'algorithme 2
+'TempsTotal' : Temps total d'excecution de l'algorithme 3
 ''' 
 def algorithme_hybride(G):
    if nx.number_of_nodes(G) != nx.number_of_edges(G) + 1:

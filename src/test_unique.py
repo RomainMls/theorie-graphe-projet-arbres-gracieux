@@ -5,10 +5,11 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stat
 
-graphe = nx.random_tree(10)
+#graphe = nx.read_graph6("data/graphe.g6")
+graphe = nx.random_tree(25)
 dg.dessiner_graphe(graphe)
-retour = algo.algorithme_hybride(graphe)
-if retour[0]:
-   dg.dessiner_graphe_evaluation(graphe, retour[1])
+observation = algo.algorithme_hybride(graphe)
+if observation['Reussi']:
+   dg.dessiner_graphe_evaluation(graphe, observation['Evaluation'])
 
 # print les donnees de retour

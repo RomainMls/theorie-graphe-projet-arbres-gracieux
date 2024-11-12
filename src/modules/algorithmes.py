@@ -264,8 +264,17 @@ sortie (sous forme de dictionnaire):
 'TempsTotal' : Temps total d'excecution de l'algorithme 3
 ''' 
 def algorithme_hybride(G):
-   if nx.number_of_nodes(G) != nx.number_of_edges(G) + 1:
-      return False
+   if nx.number_of_nodes(G) != nx.number_of_edges(G) + 1 or not nx.is_connected(G):
+      print("ERREUR : Graphe donnee non compatible")
+      return {
+         'Reussi': False,
+         'Evaluation': [],
+         'Algoritme 2' : False,
+         'Seuil': False,
+         'Temps1': None,
+         'Temps2': None,
+         'TempsTotal': None
+      }
    debut1 = time.time()
    retour1 = algorithme_backtrack(G)
    delta1 = time.time() - debut1

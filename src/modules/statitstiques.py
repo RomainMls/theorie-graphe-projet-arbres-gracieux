@@ -99,12 +99,15 @@ def ecrire_data(data, nomFichier):
          print("Liste vide", file=file)
       print(file=file)
 
-   plt.boxplot([var1, var2, var3], labels=['Reussi', 'Ne peut pas resoudre', 'Depasse le seuil'])
-   plt.title("Temps d excecution de l'algorithme 1")
-   plt.ylabel('Temps en secondes')
-   plt.savefig(nomFichier+"_1.png", format="png")
+   if var1 or var2 or var3:
+      plt.boxplot([var1, var2, var3], labels=['Reussi', 'Ne peut pas resoudre', 'Depasse le seuil'])
+      plt.title("Temps d excecution de l'algorithme 1")
+      plt.ylabel('Temps en secondes')
+      plt.savefig(nomFichier+"_graphe_1.png", format="png")
+      plt.clf()
 
-   plt.boxplot([var4, var5], labels=['Reussi', "Depasse le nombre maximum d'iterations"])
-   plt.title("Temps d excecution de l'algorithme 2")
-   plt.ylabel('Temps en secondes')    
-   plt.savefig(nomFichier+"_2.png", format="png")
+   if var4 or var5:
+      plt.boxplot([var4, var5], labels=['Reussi', "Depasse le nombre maximum d'iterations"])
+      plt.title("Temps d excecution de l'algorithme 2")
+      plt.ylabel('Temps en secondes')    
+      plt.savefig(nomFichier+"_graphe_2.png", format="png")

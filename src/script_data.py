@@ -6,8 +6,9 @@ import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
 '''
-Trouve tous les graphes a n sommets.
-Enregistre les statistiques dans un fichier dans /output'''
+Trouve tous les graphes a n sommets (4 <= n <= 20).
+Enregistre les statistiques dans un fichier dans /output
+'''
 def excecuter_graphes(n):
    graphes = nx.read_graph6("data/trees"+str(n)+".g6")
    data = []

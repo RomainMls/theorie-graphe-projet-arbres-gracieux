@@ -78,7 +78,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = 0.25 * max(1000 * n + 5000, (n - 19) * 11000 - 1000)
+   seuil = 1000 * max(n - 3, 2 * n - 36)
    if k > seuil:
       return False, [], k
    

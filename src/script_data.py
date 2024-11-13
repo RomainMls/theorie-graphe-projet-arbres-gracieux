@@ -18,4 +18,4 @@ def excecuter_graphes(n):
 
    stats.ecrire_data(data, "output/arbre"+str(n))
 
-excecuter_graphes(19)
+excecuter_graphes(14)

@@ -6,12 +6,12 @@ import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
 nombreSommets = 25
-nombreGraphes = 1000
+nombreGraphes = 10000
 data = []
 for i in range(nombreGraphes):
-   observation = algo.algorithme_hybride(nx.random_tree(nombreSommets))
+   observation = algo.algorithme_hybride(nx.random_tree(nombreSommets, seed=i))
    data.append(observation) 
-   if not i%100:
-      print(i)
+   if not (i+1) % 100:
+      print(i+1)
 
-stats.ecrire_data(data, "output/test_performance")
+stats.ecrire_data(data, "output/test_performance_min")

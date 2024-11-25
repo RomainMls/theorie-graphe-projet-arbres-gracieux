@@ -5,7 +5,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
-nombreSommets = 25
+nombreSommets = 20
 nombreGraphes = 10000
 data = []
 for i in range(nombreGraphes):
@@ -14,4 +14,4 @@ for i in range(nombreGraphes):
    if not (i+1) % 100:
       print(i+1)
 
-stats.ecrire_data(data, "output/test_performance_min")
+stats.ecrire_data(data, "output/test_performance")

@@ -78,7 +78,7 @@ def algorithme_backtrack_recursif(G, f, n, m , k):
    if m == 0:
       return True, f, k
    
-   seuil = 1000 * max(n - 3, 2 * n - 36)
+   seuil = 1000 * max(1.5 * n - 2, 2 * n - 36)
    if k > seuil:
       return False, [], k
    
@@ -170,80 +170,77 @@ Output :
 1 : Solution trouvee par l'algorithme
 '''
 def algorithme_probabilise(G): 
+   n = nx.number_of_nodes(G)
+
    t = 100.0 # Temperature
    a = 0.995 # Facteur de refroidissement pour la temperature
-   n = nx.number_of_nodes(G)
-   if n != nx.number_of_edges(G) + 1:
-      return False
    
    c = 0 # compteur d'iterations dans un minimum local
 
-   memoireSwaps = deque(maxlen=(n//3)) # tabu search
+   memoireTabu = deque(maxlen=(n//3)) # tabu search
    # file des swap effectues dans les n//3 iterations precedentes
    
    f = [None] * n
-   for i in range(n): # Permutation identite : le sommet 0 a le label 0, le sommet 1 a le label 1, ...
+   for i in range(n): # Permutation identite
       f[i] = i
-   
-   f_copie = f.copy() #Copie pour effectuer les permutations temporaires
    v = eval(G, f) 
+
    while v != 0:
 
-      # x,y sont des sommets
-      # dans f se trouvent leur label
-      liste_paires_sommets = []
-      for i in range(0, 2 * n): # Choisir aleatoirement 2n paires de sommets
-         x, y = random.randint(0, n - 1),random.randint(0, n - 1)
+      """
+      Recherche dans 2n permutations de deux elements 
+      de f aleatoire celle qui minimise eval.
+      Nous partons d'une permutation minimum.
+      Si nous trouvons une meilleur permutation
+      nous l'admettons comme nouveau minimum.
+      """
+      xmin, ymin = random.randint(0, n - 1), random.randint(0, n - 1)
+      while xmin == ymin: 
+         xmin, ymin = random.randint(0, n - 1), random.randint(0, n - 1)
+      fmin = f.copy()
+      fmin[xmin], fmin[ymin] = f[ymin], f[xmin]
+      vmin = eval(G, fmin)
+
+      for i in range(1, n + n//2):
+         x, y = random.randint(0, n - 1), random.randint(0, n - 1)
          while x == y:
-            x, y = random.randint(0, n - 1),random.randint(0, n - 1)
-         liste_paires_sommets.append((x,y))
+            x, y = random.randint(0, n - 1), random.randint(0, n - 1)
 
-      #Pour toutes les paires de sommets x,y on permute, on évalue, on sauvegarde la permutation et son évaluation
-      vp_liste = []
-      for (x,y) in liste_paires_sommets:
-         #Swap f(x) et f(y)
-         f_copie[x] = f[y]
-         f_copie[y] = f[x]
+         f_temp = f.copy()
+         f_temp[x], f_temp[y] = f[y], f[x]
+         v_temp = eval(G, f_temp)
 
-         vp = eval(G, f_copie)
-         vp_liste.append([vp, (x,y)])
+         if v_temp < vmin: # nouveau minimum
+            xmin, ymin = x, y
+            fmin = f_temp.copy()
+            vmin = v_temp
 
-         #Remettre la copie à son état d'origine
-         f_copie[x] = f[x]
-         f_copie[y] = f[y]
+      """
+      xmin et ymin sont les meilleurs elements a permuter
+      fmin est cette permutation et vmin est son evaluation
+      """
 
-      #Prendre la paire qui minimise Eval
-      vpMin = vp_liste[0]
-      for element in vp_liste:
-         if element[0] <= vpMin[0]:
-            vpMin = [element[0], element[1]]
-      #On a la paire de sommets qui minimise eval dans vpMin sous la forme [Eval, (x,y)]
-
-      swapAvant = False
-      if (f[vpMin[1][0]], f[vpMin[1][1]]) in memoireSwaps or (f[vpMin[1][1]], f[vpMin[1][0]]) in memoireSwaps:
-         swapAvant = True
-
-      c += 1 # incrementation du compteur de minimum local
-      if not swapAvant:
-         if v > vpMin[0] or random.random() < t/150.0:
-            f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
-            f[vpMin[1][1]] = f_copie[vpMin[1][0]]
-            memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
-            v = vpMin[0] #Update v par le minimum
+      c += 1
+      if (xmin, ymin) not in memoireTabu and (ymin, xmin) not in memoireTabu:
+         if v > vmin or random.random() < t/150.0: # amelioration trouvee
+            f = fmin.copy()
+            memoireTabu.append((xmin, ymin))
+            v = vmin #Update v par le minimum
             c = 0
       
-      elif vpMin[0] == 0:
-            f[vpMin[1][0]] = f_copie[vpMin[1][1]] #Swap f(x) et f(y)
-            f[vpMin[1][1]] = f_copie[vpMin[1][0]]
-            memoireSwaps.append((f[vpMin[1][0]], f[vpMin[1][1]]))
-            v = vpMin[0]
-      t *= a
-      f_copie = f.copy()
+      elif vmin == 0:
+            f = fmin.copy()
+            memoireTabu.append((xmin, ymin))
+            v = vmin
+            c = 0
 
-      if c == 5: # il faut s'echapper du minimum local
+      t *= a
+
+      if c == max((n//3), 4): # il faut s'echapper du minimum local
+         f_temp = f.copy()
          for i in range(n):
-            f_copie[i] = (f[i] + 1)%n # translation de chaque numero
-         f = f_copie.copy()
+            f_temp[i] = (f[i] + 1)%n # translation de chaque numero
+         f = f_temp.copy()
          v = eval(G, f)
          c = 0
          t = 100.0

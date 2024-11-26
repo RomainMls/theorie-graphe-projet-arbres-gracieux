@@ -12,4 +12,4 @@ observation = algo.algorithme_hybride(graphe)
 if observation['Reussi']:
    dg.dessiner_graphe_evaluation(graphe, observation['Evaluation'])
 
-# print les donnees de retour
+stat.print_observation(observation)

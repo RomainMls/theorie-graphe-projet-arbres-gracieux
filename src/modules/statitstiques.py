@@ -111,3 +111,18 @@ def ecrire_data(data, nomFichier):
       plt.title("Temps d excecution de l'algorithme 2")
       plt.ylabel('Temps en secondes')    
       plt.savefig(nomFichier+"_graphe_2.png", format="png")
+
+def print_observation(observation):
+   if not observation['Algorithme 2']:
+      print("Solution trouvee par l'algorithme 1")
+      print("Temps d'excecution : ", observation['Temps1'])
+
+   else :
+      print("Solution trouvee par l'algorithme 1")
+      if observation['Seuil']:
+         print("Seuil de l'algortihme 1 dépassé")
+      else :
+         print("Echec de l'algorithme 1")
+      print("Temps d'excecution de l'algorithme 1 : ", observation['Temps1'])
+      print("Temps d'excecution de l'algorithme 2 : ", observation['Temps2'])
+      print("Temps d'excecution total : ", observation['TempsTotal'])

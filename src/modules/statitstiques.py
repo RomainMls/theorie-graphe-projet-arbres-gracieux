@@ -118,7 +118,7 @@ def print_observation(observation):
       print("Temps d'excecution : ", observation['Temps1'])
 
    else :
-      print("Solution trouvee par l'algorithme 1")
+      print("Solution trouvee par l'algorithme 2")
       if observation['Seuil']:
          print("Seuil de l'algortihme 1 dépassé")
       else :

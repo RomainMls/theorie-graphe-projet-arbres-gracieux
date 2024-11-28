@@ -110,15 +110,13 @@ def algo_sat(G):
 
    fnc = CNF(from_clauses=fnc_list)
    solver = Solver(bootstrap_with=fnc)
-   
+
    debut = time.time()
    if not solver.solve():
-      print("Aucune solution trouvee")
+      print(time.time() - debut)
+      return False
    else : 
       solution = solver.get_model()
-      print("Solution trouvee")
       f = decoder_solution(G, solution)
       print(time.time() - debut)
       return True, f
-   print(time.time() - debut)
-   return False

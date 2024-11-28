@@ -1,0 +1,18 @@
+# Test l'algorithme pour un graphe donnes
+import networkx as nx
+
+import modules.algorithmeFNC as fnc
+import modules.algorithmes as algo
+import modules.dessiner_graphes as dg
+import modules.statitstiques as stat
+
+graphe = nx.read_graph6("data/graphe.g6")
+#graphe = nx.random_tree(25)
+observation = fnc.algo_sat(graphe)
+if observation[0]:
+   print("yes")
+   print(observation[1])
+   if algo.verifier_evaluation(graphe, observation[1]):
+      print("TROP FORT")
+   else :
+      print("NUL")

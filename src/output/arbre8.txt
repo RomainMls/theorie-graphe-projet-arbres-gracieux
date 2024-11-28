@@ -1,0 +1,46 @@
+Temps d'excecution total :  0.007983922958374023
+Pourcentage de reussite de l'algorithme 1 :  91.30434782608695
+Pourcentage d'incapacite de l'algorithme 1 :  0.0
+Pourcentage de depassement du seuil de l'algorithme 1 :  8.695652173913043
+
+Pourcentage de reussite de l'algorithme 2 :  100.0
+Algorithme 1
+
+Reussi
+Resume en ms : 
+Nombre d'observation :  21
+Moyenne :  0.11018344334193639
+Medianne :  0.06365776062011719
+Minimum 0.04363059997558594
+Q1 :  0.053882598876953125
+Q3 :  0.09441375732421875
+Max :  0.6542205810546875
+
+Ne peut pas resoudre
+Liste vide
+
+Depasse le seuil
+Resume en ms : 
+Nombre d'observation :  2
+Moyenne :  0.9437799453735352
+Medianne :  0.9437799453735352
+Minimum 0.6971359252929688
+Q1 :  0.820457935333252
+Q3 :  1.0671019554138184
+Max :  1.1904239654541016
+
+Algorithme 2
+
+Reussi
+Resume en ms : 
+Nombre d'observation :  2
+Moyenne :  1.8912553787231445
+Medianne :  1.8912553787231445
+Minimum 1.787424087524414
+Q1 :  1.8393397331237793
+Q3 :  1.9431710243225098
+Max :  1.995086669921875
+
+Depasse le nombre maximum d'iterations
+Liste vide
+

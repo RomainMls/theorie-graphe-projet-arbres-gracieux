@@ -1,0 +1,31 @@
+Temps d'excecution total :  8.678436279296875e-05
+Pourcentage de reussite de l'algorithme 1 :  100.0
+Pourcentage d'incapacite de l'algorithme 1 :  0.0
+Pourcentage de depassement du seuil de l'algorithme 1 :  0.0
+
+Algorithme 1
+
+Reussi
+Resume en ms : 
+Nombre d'observation :  3
+Moyenne :  0.028928120930989582
+Medianne :  0.026464462280273438
+Minimum 0.023365020751953125
+Q1 :  0.02491474151611328
+Q3 :  0.03170967102050781
+Max :  0.03695487976074219
+
+Ne peut pas resoudre
+Liste vide
+
+Depasse le seuil
+Liste vide
+
+Algorithme 2
+
+Reussi
+Liste vide
+
+Depasse le nombre maximum d'iterations
+Liste vide
+

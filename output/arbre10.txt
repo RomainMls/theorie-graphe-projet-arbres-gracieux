@@ -1,4 +1,4 @@
-Temps d'excecution total :  0.15105032920837402
+Temps d'excecution total :  0.20388436317443848
 Pourcentage de reussite de l'algorithme 1 :  99.05660377358491
 Pourcentage d'incapacite de l'algorithme 1 :  0.0
 Pourcentage de depassement du seuil de l'algorithme 1 :  0.9433962264150944
@@ -9,12 +9,12 @@ Algorithme 1
 Reussi
 Resume en ms : 
 Nombre d'observation :  105
-Moyenne :  1.1659554072788783
-Medianne :  0.1933574676513672
-Minimum 0.07200241088867188
-Q1 :  0.11110305786132812
-Q3 :  0.5776882171630859
-Max :  25.88939666748047
+Moyenne :  1.6449769337972007
+Medianne :  0.24843215942382812
+Minimum 0.07319450378417969
+Q1 :  0.141143798828125
+Q3 :  0.80108642578125
+Max :  37.01615333557129
 
 Ne peut pas resoudre
 Liste vide
@@ -22,24 +22,24 @@ Liste vide
 Depasse le seuil
 Resume en ms : 
 Nombre d'observation :  1
-Moyenne :  19.69146728515625
-Medianne :  19.69146728515625
-Minimum 19.69146728515625
-Q1 :  19.69146728515625
-Q3 :  19.69146728515625
-Max :  19.69146728515625
+Moyenne :  27.897357940673828
+Medianne :  27.897357940673828
+Minimum 27.897357940673828
+Q1 :  27.897357940673828
+Q3 :  27.897357940673828
+Max :  27.897357940673828
 
 Algorithme 2
 
 Reussi
 Resume en ms : 
 Nombre d'observation :  1
-Moyenne :  8.933544158935547
-Medianne :  8.933544158935547
-Minimum 8.933544158935547
-Q1 :  8.933544158935547
-Q3 :  8.933544158935547
-Max :  8.933544158935547
+Moyenne :  3.2644271850585938
+Medianne :  3.2644271850585938
+Minimum 3.2644271850585938
+Q1 :  3.2644271850585938
+Q3 :  3.2644271850585938
+Max :  3.2644271850585938
 
 Depasse le nombre maximum d'iterations
 Liste vide

@@ -1,5 +1,6 @@
 # Evalue la performance de l'algorithme 3 sur x arbres n sommets
 import networkx as nx
+from os import path
 
 import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
@@ -14,4 +15,4 @@ for i in range(nombreGraphes):
    if not (i+1) % 100:
       print(i+1)
 
-stats.ecrire_data(data, "output/test_performance")
+stats.ecrire_data(data, path.join("output", "test_performance"))

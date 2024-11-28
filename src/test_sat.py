@@ -1,12 +1,13 @@
 # Test l'algorithme pour un graphe donnes
 import networkx as nx
+from os import path
 
 import modules.algorithmeFNC as fnc
 import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stat
 
-graphe = nx.read_graph6("data/graphe.g6")
+graphe = nx.read_graph6(path.join("src", "data", "graphe.g6"))
 #graphe = nx.random_tree(25)
 observation = fnc.algo_sat(graphe)
 if observation[0]:

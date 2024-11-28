@@ -1,12 +1,12 @@
-# Test l'algorithme pour un graphe donne
+# Test l'algorithme pour un graphe donnes
 import networkx as nx
 
 import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stat
 
-#graphe = nx.read_graph6("data/graphe.g6")
-graphe = nx.random_tree(25)
+graphe = nx.read_graph6("data/graphe.g6")
+#graphe = nx.random_tree(25)
 dg.dessiner_graphe(graphe)
 observation = algo.algorithme_hybride(graphe)
 if observation['Reussi']:

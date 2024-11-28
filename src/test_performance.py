@@ -6,7 +6,7 @@ import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
 nombreSommets = 20
-nombreGraphes = 10000
+nombreGraphes = 100
 data = []
 for i in range(nombreGraphes):
    observation = algo.algorithme_hybride(nx.random_tree(nombreSommets, seed=i))

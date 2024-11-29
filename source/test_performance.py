@@ -6,7 +6,7 @@ import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stats
 
-nombreSommets = 20
+nombreSommets = 25
 nombreGraphes = 10000
 data = []
 for i in range(nombreGraphes):

@@ -61,10 +61,6 @@ def encoder_fnc(G: nx.Graph):
             n'est pas numerote comme dans numerotations.
             '''
 
-            '''
-            Je dois avouer que ce n'est pas le code le plus beau mais
-            il est rempli d'amour. Vous devez l'accepter comme il est.
-            '''
             clause: list[int] = []
             clause.append(-f(coupleArretes[0][0], numerotations[0][0], n))
             clause.append(-f(coupleArretes[0][1], numerotations[0][1], n))

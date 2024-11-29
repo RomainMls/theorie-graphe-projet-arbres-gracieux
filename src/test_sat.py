@@ -2,7 +2,7 @@
 import networkx as nx
 from os import path
 
-import modules.algorithmeFNC as fnc
+import modules.algorithmeSAT as fnc
 import modules.algorithmes as algo
 import modules.dessiner_graphes as dg
 import modules.statitstiques as stat

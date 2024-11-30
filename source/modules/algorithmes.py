@@ -188,7 +188,7 @@ def algorithme_probabilise(G):
    while v != 0:
 
       """
-      Recherche dans 2n permutations de deux elements 
+      Recherche dans n + n//2 permutations de deux elements 
       de f aleatoire celle qui minimise eval.
       Nous partons d'une permutation minimum.
       Si nous trouvons une meilleur permutation
@@ -201,7 +201,7 @@ def algorithme_probabilise(G):
       fmin[xmin], fmin[ymin] = f[ymin], f[xmin]
       vmin = eval(G, fmin)
 
-      for i in range(1, n + n//2):
+      for i in range(0, n + n//2):
          x, y = random.randint(0, n - 1), random.randint(0, n - 1)
          while x == y:
             x, y = random.randint(0, n - 1), random.randint(0, n - 1)

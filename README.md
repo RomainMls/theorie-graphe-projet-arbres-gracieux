@@ -1,3 +1,7 @@
+# Auteurs
+- Malaise Romain
+- Renard Baptiste
+
 # Projet de Théorie des Graphes
 
 ## Structure du Projet
